@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 📁 Profile models, storage, import/export, validation, migration -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PICXY.Pad.Profiles</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PICXY.Pad.Core\PICXY.Pad.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- نویگیشن -->
+  <data name="Nav_Dashboard" xml:space="preserve"><value>داشبورد</value></data>
+  <data name="Nav_Controllers" xml:space="preserve"><value>کنترلرها</value></data>
+  <data name="Nav_Profiles" xml:space="preserve"><value>پروفایل‌ها</value></data>
+  <data name="Nav_MappingStudio" xml:space="preserve"><value>استودیوی مپینگ</value></data>
+  <data name="Nav_GameLibrary" xml:space="preserve"><value>کتابخانه بازی‌ها</value></data>
+  <data name="Nav_Macros" xml:space="preserve"><value>ماکروها</value></data>
+  <data name="Nav_InputMonitor" xml:space="preserve"><value>مانیتور ورودی</value></data>
+  <data name="Nav_Calibration" xml:space="preserve"><value>کالیبراسیون</value></data>
+  <data name="Nav_Motion" xml:space="preserve"><value>حرکت و ژیروسکوپ</value></data>
+  <data name="Nav_Touchpad" xml:space="preserve"><value>تاچ‌پد</value></data>
+  <data name="Nav_Haptics" xml:space="preserve"><value>لمسی و نورپردازی</value></data>
+  <data name="Nav_VirtualController" xml:space="preserve"><value>کنترلر مجازی</value></data>
+  <data name="Nav_OutputRouting" xml:space="preserve"><value>مسیریابی خروجی پیشرفته</value></data>
+  <data name="Nav_Drivers" xml:space="preserve"><value>دیورایوها و مؤلفه‌ها</value></data>
+  <data name="Nav_Diagnostics" xml:space="preserve"><value>عیب‌یابی</value></data>
+  <data name="Nav_Appearance" xml:space="preserve"><value>ظاهر</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>تنظیمات</value></data>
+  <data name="Nav_About" xml:space="preserve"><value>درباره PICXY PAD</value></data>
+
+  <!-- مشترک -->
+  <data name="AppTitle" xml:space="preserve"><value>PICXY PAD</value></data>
+  <data name="Tagline" xml:space="preserve"><value>کنترلر تو. قوانین تو.</value></data>
+</root>

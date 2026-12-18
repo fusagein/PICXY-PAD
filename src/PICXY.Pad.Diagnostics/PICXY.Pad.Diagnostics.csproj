@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 🔍 Health checks, structured logging, reports, performance -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PICXY.Pad.Diagnostics</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PICXY.Pad.Core\PICXY.Pad.Core.csproj" />
+  </ItemGroup>
+
+</Project>

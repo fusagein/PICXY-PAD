@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 🔗 Integration tests: store + engine + provider working together -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PICXY.Pad.IntegrationTests</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PICXY.Pad.Core\PICXY.Pad.Core.csproj" />
+    <ProjectReference Include="..\..\src\PICXY.Pad.Engine\PICXY.Pad.Engine.csproj" />
+    <ProjectReference Include="..\..\src\PICXY.Pad.Profiles\PICXY.Pad.Profiles.csproj" />
+    <ProjectReference Include="..\..\src\PICXY.Pad.Games\PICXY.Pad.Games.csproj" />
+  </ItemGroup>
+
+</Project>

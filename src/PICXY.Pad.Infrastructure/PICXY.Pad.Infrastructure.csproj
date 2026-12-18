@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 🏗️ Persistence, platform paths, security helpers -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PICXY.Pad.Infrastructure</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PICXY.Pad.Core\PICXY.Pad.Core.csproj" />
+  </ItemGroup>
+
+</Project>

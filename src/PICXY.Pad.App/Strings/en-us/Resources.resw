@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Navigation -->
+  <data name="Nav_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Nav_Controllers" xml:space="preserve"><value>Controllers</value></data>
+  <data name="Nav_Profiles" xml:space="preserve"><value>Profiles</value></data>
+  <data name="Nav_MappingStudio" xml:space="preserve"><value>Mapping Studio</value></data>
+  <data name="Nav_GameLibrary" xml:space="preserve"><value>Game Library</value></data>
+  <data name="Nav_Macros" xml:space="preserve"><value>Macros</value></data>
+  <data name="Nav_InputMonitor" xml:space="preserve"><value>Input Monitor</value></data>
+  <data name="Nav_Calibration" xml:space="preserve"><value>Calibration</value></data>
+  <data name="Nav_Motion" xml:space="preserve"><value>Motion &amp; Gyroscope</value></data>
+  <data name="Nav_Touchpad" xml:space="preserve"><value>Touchpad</value></data>
+  <data name="Nav_Haptics" xml:space="preserve"><value>Haptics &amp; Lighting</value></data>
+  <data name="Nav_VirtualController" xml:space="preserve"><value>Virtual Controller</value></data>
+  <data name="Nav_OutputRouting" xml:space="preserve"><value>Advanced Output Routing</value></data>
+  <data name="Nav_Drivers" xml:space="preserve"><value>Drivers &amp; Components</value></data>
+  <data name="Nav_Diagnostics" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="Nav_Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Nav_About" xml:space="preserve"><value>About PICXY PAD</value></data>
+
+  <!-- Common -->
+  <data name="AppTitle" xml:space="preserve"><value>PICXY PAD</value></data>
+  <data name="Tagline" xml:space="preserve"><value>Your Controller. Your Rules.</value></data>
+</root>

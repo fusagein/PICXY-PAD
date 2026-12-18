@@ -1,0 +1,27 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ☀️ PICXY Light — light theme with the same violet accent. -->
+    <Color x:Key="PicxyPrimaryBackgroundColor">#F7F7F5</Color>
+    <Color x:Key="PicxySecondaryBackgroundColor">#EFEFEC</Color>
+    <Color x:Key="PicxyCardColor">#FFFFFF</Color>
+    <Color x:Key="PicxyInnerSurfaceColor">#F0F0EE</Color>
+    <Color x:Key="PicxyPrimaryTextColor">#141414</Color>
+    <Color x:Key="PicxySecondaryTextColor">#3A3A38</Color>
+    <Color x:Key="PicxySoftTextColor">#5C5C58</Color>
+    <Color x:Key="PicxyAccentColor">#8B5CF6</Color>
+
+    <SolidColorBrush x:Key="PageBackgroundBrush" Color="{StaticResource PicxyPrimaryBackgroundColor}" />
+    <SolidColorBrush x:Key="SecondaryBackgroundBrush" Color="{StaticResource PicxySecondaryBackgroundColor}" />
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="{StaticResource PicxyCardColor}" />
+    <SolidColorBrush x:Key="InnerSurfaceBrush" Color="{StaticResource PicxyInnerSurfaceColor}" />
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="{StaticResource PicxyPrimaryTextColor}" />
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="{StaticResource PicxySecondaryTextColor}" />
+    <SolidColorBrush x:Key="SoftTextBrush" Color="{StaticResource PicxySoftTextColor}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource PicxyAccentColor}" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#7C4FE0" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#6D3FD1" />
+    <SolidColorBrush x:Key="AccentSubtleBrush" Color="#EDE7FB" />
+
+</ResourceDictionary>

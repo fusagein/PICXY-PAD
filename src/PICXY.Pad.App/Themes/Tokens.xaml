@@ -1,0 +1,99 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        🎨 Centralized design tokens (spec §5).
+        Never hardcode accent colors or spacing elsewhere in the codebase.
+        Default palette is exact and must not drift.
+    -->
+
+    <!-- ===== Colors (default: PICXY Dark) ===== -->
+    <Color x:Key="PicxyPrimaryBackgroundColor">#080808</Color>
+    <Color x:Key="PicxySecondaryBackgroundColor">#151515</Color>
+    <Color x:Key="PicxyCardColor">#1B1B1B</Color>
+    <Color x:Key="PicxyInnerSurfaceColor">#202020</Color>
+    <Color x:Key="PicxyPrimaryTextColor">#F4F4F0</Color>
+    <Color x:Key="PicxySecondaryTextColor">#EDEDE8</Color>
+    <Color x:Key="PicxySoftTextColor">#E3E3DC</Color>
+    <Color x:Key="PicxyAccentColor">#8B5CF6</Color>
+
+    <!-- ===== Brushes ===== -->
+    <SolidColorBrush x:Key="PageBackgroundBrush" Color="{StaticResource PicxyPrimaryBackgroundColor}" />
+    <SolidColorBrush x:Key="SecondaryBackgroundBrush" Color="{StaticResource PicxySecondaryBackgroundColor}" />
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="{StaticResource PicxyCardColor}" />
+    <SolidColorBrush x:Key="InnerSurfaceBrush" Color="{StaticResource PicxyInnerSurfaceColor}" />
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="{StaticResource PicxyPrimaryTextColor}" />
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="{StaticResource PicxySecondaryTextColor}" />
+    <SolidColorBrush x:Key="SoftTextBrush" Color="{StaticResource PicxySoftTextColor}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource PicxyAccentColor}" />
+
+    <!-- Derived accent variants (used for hover / pressed / subtle states) -->
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#9D75F8" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#7C4FE0" />
+    <SolidColorBrush x:Key="AccentSubtleBrush" Color="#2A1F45" />
+
+    <!-- ===== Spacing (4pt grid) ===== -->
+    <x:Double x:Key="SpacingXs">4</x:Double>
+    <x:Double x:Key="SpacingSm">8</x:Double>
+    <x:Double x:Key="SpacingMd">12</x:Double>
+    <x:Double x:Key="SpacingLg">16</x:Double>
+    <x:Double x:Key="SpacingXl">24</x:Double>
+    <x:Double x:Key="SpacingXxl">32</x:Double>
+
+    <!-- ===== Radii ===== -->
+    <CornerRadius x:Key="RadiusSm">6</CornerRadius>
+    <CornerRadius x:Key="RadiusMd">10</CornerRadius>
+    <CornerRadius x:Key="RadiusLg">14</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+
+    <!-- ===== Typography (Inter with robust system fallbacks — never a hard font dependency) ===== -->
+    <FontFamily x:Key="PrimaryFontFamily">Inter, Segoe UI Variable, Segoe UI, sans-serif</FontFamily>
+
+    <Style x:Key="TitleTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource PrimaryFontFamily}" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+    </Style>
+
+    <Style x:Key="SubtitleTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource PrimaryFontFamily}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
+    </Style>
+
+    <Style x:Key="CardTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource PrimaryFontFamily}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+    </Style>
+
+    <Style x:Key="CaptionTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource PrimaryFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource SoftTextBrush}" />
+    </Style>
+
+    <!-- ===== Animation timing ===== -->
+    <Duration x:Key="DurationFast">0:0:0.12</Duration>
+    <Duration x:Key="DurationNormal">0:0:0.2</Duration>
+    <Duration x:Key="DurationSlow">0:0:0.35</Duration>
+
+    <!-- ===== Shared control styles ===== -->
+    <Style x:Key="CardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMd}" />
+        <Setter Property="BorderBrush" Value="{StaticResource InnerSurfaceBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style x:Key="AccentButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}" />
+        <Setter Property="Padding" Value="16,8" />
+    </Style>
+
+</ResourceDictionary>

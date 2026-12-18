@@ -1,0 +1,72 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using PICXY.Pad.App.Services;
+using PICXY.Pad.App.Views;
+
+namespace PICXY.Pad.App;
+
+/// <summary>
+/// Main window: navigation shell only. Pages own their content; the engine is
+/// never touched from here beyond service calls (spec §7, §40.6).
+/// </summary>
+public sealed partial class MainWindow : Window
+{
+    private readonly LocalizationService _localization;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        _localization = App.Services.GetRequiredService<LocalizationService>();
+        _localization.Initialize("en");
+        _localization.LanguageChanged += (_, _) => ApplyLocalizedTitles();
+
+        NavView.ItemInvoked += NavView_ItemInvoked;
+        ContentFrame.Navigate(typeof(DashboardPage));
+    }
+
+    private void NavView_ItemInvoked(NavigationView sender, NavigationViewInvokedEventArgs args)
+    {
+        if (args.InvokedItemContainer is not NavigationViewItem item ||
+            item.Tag is not string tag)
+            return;
+
+        Type? pageType = tag switch
+        {
+            "Dashboard" => typeof(DashboardPage),
+            "About" => typeof(AboutPage),
+            // All other modules render through the parameterized module page —
+            // each shows its honest phase status until implemented.
+            _ => typeof(ModulePage),
+        };
+
+        if (pageType is null) return;
+
+        if (pageType == typeof(ModulePage))
+            ContentFrame.Navigate(pageType, tag);
+        else
+            ContentFrame.Navigate(pageType);
+
+        BreadcrumbText.Text = item.Content?.ToString() ?? tag;
+    }
+
+    private void LanguageButton_Click(object sender, RoutedEventArgs e)
+    {
+        _localization.SetLanguage(_localization.CurrentLanguage == "en" ? "fa" : "en");
+        ((FrameworkElement)Content).FlowDirection =
+            _localization.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+    }
+
+    private void ApplyLocalizedTitles()
+    {
+        // Re-translate visible navigation items without rebuilding the shell.
+        foreach (var obj in NavView.MenuItems)
+        {
+            if (obj is NavigationViewItem { Tag: string tag })
+                obj.Content = _localization.GetString($"Nav_{tag}");
+        }
+        BreadcrumbText.Text = _localization.GetString(
+            $"Nav_{ContentFrame.CurrentSourcePageType?.Name.Replace("Page", "") ?? "Dashboard"}");
+    }
+}
