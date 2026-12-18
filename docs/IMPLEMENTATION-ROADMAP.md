@@ -1,6 +1,6 @@
 # 🗺️ PICXY PAD — Implementation Roadmap
 
-**Status:** Phases 0–1 complete · **Last updated:** 2026-12-19
+**Status:** Phases 0–2 complete · **Last updated:** 2026-12-19
 Rule: *Incremental delivery. Compile and test continuously. No giant untested dumps.*
 
 ---
@@ -33,14 +33,14 @@ Rule: *Incremental delivery. Compile and test continuously. No giant untested du
 - [x] Application lifecycle basics (startup, single instance pending tray work)
 - [x] CI build pipeline green on Heavy Runner (build + 58 tests passing)
 
-## Phase 2 — Device Management ⚪
+## Phase 2 — Device Management ✅ Complete (CI green, 97 tests)
 
-- [ ] Discovery & identification (VID/PID, hardware ID, descriptors)
-- [ ] USB/Bluetooth connection management + device-change notifications
-- [ ] Connect/disconnect/reconnect handling
-- [ ] Controllers page (list, alias, priority, slots, capabilities)
-- [ ] Dashboard (status, primary controller card, battery, quick actions)
-- [ ] Live input visualization + Input Monitor page
+- [x] Discovery & identification (VID/PID/hardware ID via WinRT HID + XInput)
+- [x] USB/Bluetooth connection management + device-change notifications (DeviceWatcher, XInput 2 s poll)
+- [x] Connect/disconnect/reconnect handling (device-lost → session auto-stop + release-all)
+- [x] Controllers page (list, alias editing, priority, capabilities, connect/disconnect)
+- [x] Dashboard (live count, primary controller card, engine status, battery when reported)
+- [x] Live input visualization + Input Monitor page (30 Hz visuals, pause-only-visuals, raw vs transformed)
 
 ## Phase 3 — Processing Engine ⚪
 
