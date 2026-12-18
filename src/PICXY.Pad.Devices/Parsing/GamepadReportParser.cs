@@ -171,6 +171,11 @@ public static class GamepadReportParser
     public static void ApplyHat(int hat, ref float dpadX, ref float dpadY, ref ulong buttons)
     {
         const float d = 0.70710678f; // √2/2
+
+        // D-pad state derives solely from the hat — clear previous dpad bits first.
+        buttons &= ~(Buttons.Mask(ButtonId.DPadUp) | Buttons.Mask(ButtonId.DPadDown) |
+                     Buttons.Mask(ButtonId.DPadLeft) | Buttons.Mask(ButtonId.DPadRight));
+
         (dpadX, dpadY) = hat switch
     {
             0 => (0f, 1f),
