@@ -96,10 +96,10 @@ public static class GamepadReportParser
     {
         if (r.Length < 12) return;
 
-        state.LeftStickX = ToAxis16(BinaryPrimitives.ReadUInt16LittleEndian(r.AsSpan(1)));
-        state.LeftStickY = -ToAxis16(BinaryPrimitives.ReadUInt16LittleEndian(r.AsSpan(3)));
-        state.RightStickX = ToAxis16(BinaryPrimitives.ReadUInt16LittleEndian(r.AsSpan(5)));
-        state.RightStickY = -ToAxis16(BinaryPrimitives.ReadUInt16LittleEndian(r.AsSpan(7)));
+        state.LeftStickX = ToAxis16(BinaryPrimitives.ReadUInt16LittleEndian(r.Slice(1)));
+        state.LeftStickY = -ToAxis16(BinaryPrimitives.ReadUInt16LittleEndian(r.Slice(3)));
+        state.RightStickX = ToAxis16(BinaryPrimitives.ReadUInt16LittleEndian(r.Slice(5)));
+        state.RightStickY = -ToAxis16(BinaryPrimitives.ReadUInt16LittleEndian(r.Slice(7)));
 
         ulong buttons = 0;
         ApplyHat(r[9] & 0x0F, ref state.DPadX, ref state.DPadY, ref buttons);

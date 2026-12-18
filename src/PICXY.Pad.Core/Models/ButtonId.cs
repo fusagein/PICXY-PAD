@@ -27,6 +27,8 @@ public enum ButtonId
     Paddle2 = 18,
     Paddle3 = 19,
     Paddle4 = 20,
+    LeftTrigger = 21,  // Digital L2 press (analog value lives in ControllerState)
+    RightTrigger = 22, // Digital R2 press
 }
 
 /// <summary>Helpers for button bitmasks.</summary>
@@ -39,5 +41,5 @@ public static class Buttons
     public static ulong With(ulong mask, ButtonId button, bool pressed) =>
         pressed ? mask | Mask(button) : mask & ~Mask(button);
 
-    public static readonly ulong All = (1UL << 21) - 1;
+    public static readonly ulong All = (1UL << 23) - 1;
 }

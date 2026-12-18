@@ -121,4 +121,7 @@ public sealed class InputSession : IAsyncDisposable
     }
 
     public async ValueTask DisposeAsync() => await StopAsync("dispose").ConfigureAwait(false);
+
+    /// <summary>Synchronous dispose (blocks until release-all completed).</summary>
+    public void Dispose() => StopAsync("dispose").GetAwaiter().GetResult();
 }

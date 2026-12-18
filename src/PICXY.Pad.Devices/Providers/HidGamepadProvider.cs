@@ -5,6 +5,7 @@ using PICXY.Pad.Core.Models;
 using PICXY.Pad.Devices.Parsing;
 using Windows.Devices.Enumeration;
 using Windows.Devices.HumanInterfaceDevice;
+using Windows.Storage;
 using Windows.Storage.Streams;
 
 /// <summary>
@@ -51,8 +52,8 @@ public sealed class HidGamepadProvider : IDeviceProvider
         {
             var selector = HidDevice.GetDeviceSelector(page, usage);
             var watcher = DeviceInformation.CreateWatcher(selector);
-            watcher.Added += (_, info) => _ = OnAddedAsync(info);
-            watcher.Removed += (_, id) => OnRemoved(id.Id);
+            watcher.Added += (sender, info) => { _ = OnAddedAsync(info); };
+            watcher.Removed += (sender, id) => OnRemoved(id.Id);
             watcher.Start();
             _watchers.Add(watcher);
         }
@@ -62,7 +63,10 @@ public sealed class HidGamepadProvider : IDeviceProvider
     {
         try
         {
-            var device = await HidDevice.FromIdAsync(info.Id);
+            // Prefer ReadWrite (future output/rumble); fall back to read-only
+            // for devices that reject shared/output access.
+            var device = await HidDevice.FromIdAsync(info.Id, FileAccessMode.ReadWrite)
+                         ?? await HidDevice.FromIdAsync(info.Id, FileAccessMode.Read);
             if (device is null) return; // opened exclusively elsewhere
 
             ParseVidPid(info.Id, out ushort vid, out ushort pid);
@@ -141,16 +145,25 @@ public sealed class HidGamepadProvider : IDeviceProvider
 
     private void OnInputReport(HidDevice sender, HidInputReportReceivedEventArgs args)
     {
-        var deviceId = sender.DeviceId;
+        // HidDevice does not expose its DeviceId — resolve via reverse map.
+        string? deviceId;
+        lock (_gate)
+        {
+            deviceId = null;
+            foreach (var pair in _open)
+            {
+                if (ReferenceEquals(pair.Value, sender)) { deviceId = pair.Key; break; }
+            }
+            if (deviceId is null) return;
+        }
 
-        // Rent from pool — no per-report allocation in the hot path.
         var buffer = args.Report.Data;
         int length = (int)buffer.Length;
-        var bytes = System.Buffers.ArrayPool<byte>.Shared.Rent(length);
         try
         {
             var reader = DataReader.FromBuffer(buffer);
-            reader.ReadBytes(bytes.AsSpan(0, length));
+            var bytes = new byte[length]; // exact-size read (≤64 B reports)
+            reader.ReadBytes(bytes);
 
             lock (_gate)
             {
@@ -158,8 +171,7 @@ public sealed class HidGamepadProvider : IDeviceProvider
                 if (!_infos.TryGetValue(deviceId, out var info)) return;
 
                 bool bluetooth = info.Connection == ConnectionType.Bluetooth;
-                var span = bytes.AsSpan(0, length);
-                if (GamepadReportParser.TryParse(span, info.VendorId, info.ProductId,
+                if (GamepadReportParser.TryParse(bytes, info.VendorId, info.ProductId,
                                                   bluetooth, cache.Latest))
                 {
                     // Timestamp + sequence assigned here (parser fills controls only).
@@ -171,10 +183,6 @@ public sealed class HidGamepadProvider : IDeviceProvider
         catch (Exception)
         {
             // Malformed report: drop it, keep the device alive.
-        }
-        finally
-        {
-            System.Buffers.ArrayPool<byte>.Shared.Return(bytes);
         }
     }
 
