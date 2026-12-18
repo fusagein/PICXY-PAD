@@ -30,7 +30,7 @@ public sealed partial class MainWindow : Window
         ContentFrame.Navigate(typeof(DashboardPage));
     }
 
-    private void NavView_ItemInvoked(NavigationView sender, NavigationViewInvokedEventArgs args)
+    private void NavView_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
     {
         if (args.InvokedItemContainer is not NavigationViewItem item ||
             item.Tag is not string tag)
