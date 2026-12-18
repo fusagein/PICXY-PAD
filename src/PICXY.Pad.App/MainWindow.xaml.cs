@@ -45,6 +45,8 @@ public sealed partial class MainWindow : Window
         Type pageType = tag switch
         {
             "Dashboard" => typeof(DashboardPage),
+            "Controllers" => typeof(ControllersPage),
+            "InputMonitor" => typeof(InputMonitorPage),
             "About" => typeof(AboutPage),
             // All other modules render through the parameterized module page —
             // each shows its honest phase status until implemented.

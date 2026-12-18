@@ -2,7 +2,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using PICXY.Pad.App.Services;
 using PICXY.Pad.Core.Interfaces;
+using PICXY.Pad.Devices;
+using PICXY.Pad.Devices.Providers;
 using PICXY.Pad.Diagnostics.Logging;
+using PICXY.Pad.Engine;
 using PICXY.Pad.Infrastructure.Platform;
 
 namespace PICXY.Pad.App;
@@ -31,12 +34,23 @@ public partial class App : Application
         services.AddSingleton<ThemeService>();
         services.AddSingleton<LocalizationService>();
 
+        // Device layer (Phase 2): real HID + XInput providers behind one registry.
+        services.AddSingleton<IDeviceManager>(_ => new DeviceManager(
+            AppPaths.DataDirectory,
+            new IDeviceProvider[] { new HidGamepadProvider(), new XInputProvider() }));
+
+        // Live controller session (pipeline + scheduler).
+        services.AddSingleton<InputSession>();
+
         return services.BuildServiceProvider();
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         Logger.Info("App", $"PICXY PAD starting (portable={AppPaths.IsPortable})");
+
+        // Kick off the first device scan (events update the UI asynchronously).
+        _ = Services.GetRequiredService<IDeviceManager>().RefreshAsync();
 
         var window = new MainWindow();
         window.Activate();

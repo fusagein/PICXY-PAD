@@ -28,6 +28,9 @@ public sealed class InputPipeline : IInputProcessor
     /// <summary>Latest processed output state (buttons post-mapping, axes post-processing).</summary>
     public ControllerState Output { get; } = new();
 
+    /// <summary>Latest raw input state (pre-pipeline) for raw-vs-transformed monitoring.</summary>
+    public ControllerState Raw { get; } = new();
+
     public double LastProcessDurationUs => _lastDurationUs;
     public long CycleCount => Interlocked.Read(ref _cycles);
     public long MissedCycleCount => Interlocked.Read(ref _missedCycles);
@@ -45,7 +48,8 @@ public sealed class InputPipeline : IInputProcessor
     {
         long start = Stopwatch.GetTimestamp();
 
-        // Working copy keeps the caller's state immutable.
+        // Keep a raw copy for the input monitor, then work on our own copy.
+        Raw.CopyFrom(raw);
         _working.CopyFrom(raw);
 
         // Sticks
@@ -80,6 +84,7 @@ public sealed class InputPipeline : IInputProcessor
     {
         _working.ReleaseAll();
         Output.ReleaseAll();
+        Raw.ReleaseAll();
         _mapping.Reset();
     }
 

@@ -1,0 +1,124 @@
+namespace PICXY.Pad.Engine;
+
+using PICXY.Pad.Core.Interfaces;
+using PICXY.Pad.Core.Models;
+using PICXY.Pad.Engine.Scheduling;
+
+/// <summary>
+/// One live controller session: owns the pipeline + scheduler for a single
+/// input source. Guarantees release-all on stop, device loss and disposal.
+/// UI reads <see cref="Snapshot"/> at its own visual rate (never inside
+/// the input loop).
+/// </summary>
+public sealed class InputSession : IAsyncDisposable
+{
+    private readonly object _gate = new();
+    private InputPipeline? _pipeline;
+    private InputScheduler? _scheduler;
+    private IControllerInputSource? _source;
+
+    public bool IsActive { get; private set; }
+    public string? DeviceId { get; private set; }
+
+    /// <summary>Measured update frequency (Hz) — actual, never claimed.</summary>
+    public double MeasuredHz => _scheduler?.MeasuredFrequencyHz ?? 0;
+
+    public long MissedCycles => _scheduler?.MissedCycles ?? 0;
+    public double LastProcessDurationUs => _pipeline?.LastProcessDurationUs ?? 0;
+    public long CycleCount => _pipeline?.CycleCount ?? 0;
+
+    /// <summary>Raised when the session ends (stop requested or device lost).</summary>
+    public event EventHandler<string>? Ended;
+
+    /// <summary>
+    /// Start streaming a device through the pipeline.
+    /// Returns false when a session is already active.
+    /// </summary>
+    public bool Start(IControllerInputSource source, ProfileDocument? profile, long frequencyHz = 250)
+    {
+        lock (_gate)
+        {
+            if (IsActive) return false;
+
+            var pipeline = new InputPipeline();
+            pipeline.ApplyProfile(profile ?? new ProfileDocument
+            {
+                Id = "runtime-neutral",
+                Name = "Neutral",
+            });
+
+            var scheduler = new InputScheduler(pipeline, source);
+
+            _pipeline = pipeline;
+            _scheduler = scheduler;
+            _source = source;
+            DeviceId = source.DeviceId;
+
+            source.DeviceLost += OnDeviceLost;
+            scheduler.Start(frequencyHz);
+            IsActive = true;
+            return true;
+        }
+    }
+
+    private void OnDeviceLost(object? sender, EventArgs e)
+    {
+        // Release-all happens inside StopAsync; fire-and-forget from event thread.
+        _ = Task.Run(async () =>
+        {
+            await StopAsync("device-lost").ConfigureAwait(false);
+        });
+    }
+
+    /// <summary>Stop the session and guarantee every output control is released.</summary>
+    public async Task StopAsync(string reason = "stopped")
+    {
+        InputScheduler? scheduler;
+        IControllerInputSource? source;
+
+        lock (_gate)
+        {
+            if (!IsActive) return;
+            IsActive = false;
+            scheduler = _scheduler;
+            source = _source;
+            _scheduler = null;
+            _source = null;
+        }
+
+        if (source is not null) source.DeviceLost -= OnDeviceLost;
+
+        if (scheduler is not null)
+            await scheduler.StopAsync().ConfigureAwait(false); // includes ReleaseAll
+
+        scheduler?.Dispose();
+        source?.Dispose();
+
+        lock (_gate) { _pipeline = null; DeviceId = null; }
+
+        Ended?.Invoke(this, reason);
+    }
+
+    /// <summary>
+    /// Latest processed output frame for visualization (display-only copy;
+    /// a torn frame is acceptable for UI, never for output routing).
+    /// </summary>
+    public ControllerState Snapshot()
+    {
+        lock (_gate)
+        {
+            return _pipeline?.Output.Clone() ?? new ControllerState();
+        }
+    }
+
+    /// <summary>Latest raw input frame (pre-pipeline) for the monitor.</summary>
+    public ControllerState RawSnapshot()
+    {
+        lock (_gate)
+        {
+            return _pipeline?.Raw.Clone() ?? new ControllerState();
+        }
+    }
+
+    public async ValueTask DisposeAsync() => await StopAsync("dispose").ConfigureAwait(false);
+}
