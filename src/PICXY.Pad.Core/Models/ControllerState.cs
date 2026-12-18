@@ -34,7 +34,8 @@ public sealed class ControllerState
     /// <summary>Timestamp (Stopwatch ticks) when the state was captured.</summary>
     public long TimestampTicks;
 
-    public bool IsPressed(ButtonId button) => Buttons.IsPressed(button);
+    public bool IsPressed(ButtonId button) =>
+        PICXY.Pad.Core.Models.Buttons.IsPressed(Buttons, button);
 
     /// <summary>
     /// Resets everything to the neutral/released state. Used by release-all guarantees
