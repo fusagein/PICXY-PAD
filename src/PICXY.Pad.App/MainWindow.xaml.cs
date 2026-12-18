@@ -59,10 +59,10 @@ public sealed partial class MainWindow : Window
         // Keep sidebar selection in sync (programmatic set does not re-raise ItemInvoked).
         foreach (var obj in NavView.MenuItems)
         {
-            if (obj is NavigationViewItem { Tag: string t } && t == tag)
+            if (obj is NavigationViewItem navItem && navItem.Tag is string t && t == tag)
             {
-                NavView.SelectedItem = obj;
-                BreadcrumbText.Text = obj.Content?.ToString() ?? tag;
+                NavView.SelectedItem = navItem;
+                BreadcrumbText.Text = navItem.Content?.ToString() ?? tag;
                 return;
             }
         }
@@ -81,8 +81,8 @@ public sealed partial class MainWindow : Window
         // Re-translate visible navigation items without rebuilding the shell.
         foreach (var obj in NavView.MenuItems)
         {
-            if (obj is NavigationViewItem { Tag: string tag })
-                obj.Content = _localization.GetString($"Nav_{tag}");
+            if (obj is NavigationViewItem navItem && navItem.Tag is string tag)
+                navItem.Content = _localization.GetString($"Nav_{tag}");
         }
         BreadcrumbText.Text = _localization.GetString(
             $"Nav_{ContentFrame.CurrentSourcePageType?.Name.Replace("Page", "") ?? "Dashboard"}");
