@@ -1,6 +1,6 @@
 # 🗺️ PICXY PAD — Implementation Roadmap
 
-**Status:** Phases 0–2 complete · **Last updated:** 2026-12-19
+**Status:** Phases 0–3 complete · **Last updated:** 2026-12-19
 Rule: *Incremental delivery. Compile and test continuously. No giant untested dumps.*
 
 ---
@@ -42,14 +42,14 @@ Rule: *Incremental delivery. Compile and test continuously. No giant untested du
 - [x] Dashboard (live count, primary controller card, engine status, battery when reported)
 - [x] Live input visualization + Input Monitor page (30 Hz visuals, pause-only-visuals, raw vs transformed)
 
-## Phase 3 — Processing Engine ⚪
+## Phase 3 — Processing Engine ✅ Complete (CI green, 123 tests)
 
-- [ ] Input abstraction + device providers
-- [ ] Normalization, deadzone, sensitivity stages
-- [ ] Mapping pipeline (button, axis, output combination)
-- [ ] Dedicated workers, timing model, cancellation, release-all guarantees
-- [ ] Engine diagnostics: processing duration, frequency, missed cycles
-- [ ] Engine test suite (unit + simulated providers)
+- [x] Input abstraction + device providers
+- [x] Normalization, deadzone, sensitivity stages
+- [x] Mapping pipeline (virtual buttons, keyboard/mouse frame, trigger-to-button, output combination)
+- [x] Dedicated workers, timing model, cancellation, release-all guarantees (incl. held keys)
+- [x] Engine diagnostics: last/avg/max duration, measured frequency, missed cycles, hot profile swap
+- [x] Engine test suite (unit + simulated providers — 64 engine tests)
 
 ## Phase 4 — Profiles & Mapping ⚪
 
