@@ -1,0 +1,31 @@
+# .NET / Visual Studio
+bin/
+obj/
+out/
+*.user
+*.suo
+.vs/
+.idea/
+TestResults/
+*.trx
+
+# Publish output
+publish/
+release/
+
+# Packages
+*.nupkg
+packages/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Local secrets (never commit)
+*.pfx
+secrets.json
+.env
