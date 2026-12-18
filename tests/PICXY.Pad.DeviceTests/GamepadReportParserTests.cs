@@ -54,10 +54,12 @@ public class GamepadReportParserTests
     }
 
     [Fact]
-    public void Hat_Released_NothingPressed()
+    public void Hat_Released_ClearsAllDpadBits()
     {
         float x = 9, y = 9;
-        ulong buttons = Buttons.All;
+        // Start with every dpad direction pressed — released hat must clear them.
+        ulong buttons = Buttons.Mask(ButtonId.DPadUp) | Buttons.Mask(ButtonId.DPadDown) |
+                        Buttons.Mask(ButtonId.DPadLeft) | Buttons.Mask(ButtonId.DPadRight);
         GamepadReportParser.ApplyHat(8, ref x, ref y, ref buttons);
         Assert.Equal(0f, x);
         Assert.Equal(0f, y);
@@ -71,6 +73,7 @@ public class GamepadReportParserTests
     {
         var r = new byte[64];
         r[0] = 0x01;
+        r[1] = 128; r[2] = 128; r[3] = 128; r[4] = 128; // stick centers
         r[5] = 0x08; // hat released
         var s = NewState();
 
@@ -159,8 +162,7 @@ public class GamepadReportParserTests
         r[0] = 0x11;
         r[1] = 0x80;            // BT filler byte
         r[2] = 255;             // LX at offset 2 when BT
-        r[6] = 0x08;            // hat released at offset 6
-        r[7] = 0x20;            // Cross at offset 7
+        r[6] = 0x08 | 0x20;     // hat released + Cross share offset 6 in BT
         var s = NewState();
 
         GamepadReportParser.ParseSony(r, bluetooth: true, s);
