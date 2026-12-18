@@ -12,10 +12,14 @@ namespace PICXY.Pad.App;
 /// </summary>
 public sealed partial class MainWindow : Window
 {
+    /// <summary>Single main window instance for cross-page navigation requests.</summary>
+    public static MainWindow? Instance { get; private set; }
+
     private readonly LocalizationService _localization;
 
     public MainWindow()
     {
+        Instance = this;
         InitializeComponent();
 
         _localization = App.Services.GetRequiredService<LocalizationService>();
@@ -32,7 +36,13 @@ public sealed partial class MainWindow : Window
             item.Tag is not string tag)
             return;
 
-        Type? pageType = tag switch
+        NavigateToTag(tag);
+    }
+
+    /// <summary>Navigate the content frame to a module tag and update the breadcrumb.</summary>
+    public void NavigateToTag(string tag)
+    {
+        Type pageType = tag switch
         {
             "Dashboard" => typeof(DashboardPage),
             "About" => typeof(AboutPage),
@@ -41,14 +51,22 @@ public sealed partial class MainWindow : Window
             _ => typeof(ModulePage),
         };
 
-        if (pageType is null) return;
-
         if (pageType == typeof(ModulePage))
             ContentFrame.Navigate(pageType, tag);
         else
             ContentFrame.Navigate(pageType);
 
-        BreadcrumbText.Text = item.Content?.ToString() ?? tag;
+        // Keep sidebar selection in sync (programmatic set does not re-raise ItemInvoked).
+        foreach (var obj in NavView.MenuItems)
+        {
+            if (obj is NavigationViewItem { Tag: string t } && t == tag)
+            {
+                NavView.SelectedItem = obj;
+                BreadcrumbText.Text = obj.Content?.ToString() ?? tag;
+                return;
+            }
+        }
+        BreadcrumbText.Text = tag;
     }
 
     private void LanguageButton_Click(object sender, RoutedEventArgs e)

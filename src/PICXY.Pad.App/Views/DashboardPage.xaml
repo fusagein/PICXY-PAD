@@ -88,15 +88,19 @@
             <Border Style="{StaticResource CardStyle}" Padding="20">
                 <StackPanel Spacing="12">
                     <TextBlock Text="Quick Actions" Style="{StaticResource CardTitleStyle}" />
-                    <WrapPanel>
-                        <Button Content="Add Controller" Style="{StaticResource AccentButtonStyle}"
-                                Margin="0,0,8,8" Click="GoControllers_Click" />
-                        <Button Content="Create Profile" Margin="0,0,8,8" Click="GoProfiles_Click" />
-                        <Button Content="Mapping Studio" Margin="0,0,8,8" Click="GoMapping_Click" />
-                        <Button Content="Input Monitor" Margin="0,0,8,8" Click="GoMonitor_Click" />
-                        <Button Content="Install Components" Margin="0,0,8,8" Click="GoDrivers_Click" />
-                        <Button Content="Run Diagnostics" Margin="0,0,8,8" Click="GoDiagnostics_Click" />
-                    </WrapPanel>
+                    <StackPanel Orientation="Vertical">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Button Content="Add Controller" Style="{StaticResource AccentButtonStyle}"
+                                    Margin="0,0,8,0" Click="GoControllers_Click" />
+                            <Button Content="Create Profile" Margin="0,0,8,0" Click="GoProfiles_Click" />
+                            <Button Content="Mapping Studio" Margin="0,0,8,0" Click="GoMapping_Click" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Input Monitor" Margin="0,0,8,0" Click="GoMonitor_Click" />
+                            <Button Content="Install Components" Margin="0,0,8,0" Click="GoDrivers_Click" />
+                            <Button Content="Run Diagnostics" Margin="0,0,8,0" Click="GoDiagnostics_Click" />
+                        </StackPanel>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

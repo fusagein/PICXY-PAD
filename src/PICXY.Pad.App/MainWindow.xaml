@@ -22,7 +22,6 @@
             IsBackButtonVisible="Collapsed"
             IsSettingsVisible="False"
             OpenPaneLength="240"
-            SelectionMode="Single"
             PaneDisplayMode="Left"
             Background="{StaticResource SecondaryBackgroundBrush}">
 

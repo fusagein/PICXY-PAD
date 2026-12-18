@@ -9,7 +9,6 @@
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType>None</WindowsPackageType>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
     <DefaultLanguage>en-US</DefaultLanguage>
   </PropertyGroup>
 

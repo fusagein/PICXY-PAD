@@ -147,7 +147,7 @@ public class AxisProcessorTests
     [Fact]
     public void ProcessTrigger_FullPull_IsOne()
     {
-        var (x) = AxisProcessor.ProcessTrigger(1f, new TriggerSettings());
+        var x = AxisProcessor.ProcessTrigger(1f, new TriggerSettings());
         Assert.Equal(1f, x, 3);
     }
 

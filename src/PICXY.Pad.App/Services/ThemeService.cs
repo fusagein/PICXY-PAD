@@ -1,6 +1,7 @@
 namespace PICXY.Pad.App.Services;
 
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
 using PICXY.Pad.Core.Interfaces;
 
 /// <summary>

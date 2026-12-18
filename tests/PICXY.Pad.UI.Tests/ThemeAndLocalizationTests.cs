@@ -28,11 +28,16 @@ public class ThemeAndLocalizationTests
             .ToDictionary(e => e.Attribute("name")!.Value,
                           e => e.Element("value")!.Value);
 
+    private static Dictionary<string, string> LoadColors(string themeName) =>
+        LoadTheme(themeName).Root!.Elements("Color")
+            .ToDictionary(
+                e => e.Attributes().First(a => a.Name.LocalName == "Key").Value,
+                e => e.Value);
+
     [Fact]
     public void DarkTheme_UsesExactDefaultPalette()
     {
-        var colors = LoadTheme("PicxyDark.xaml").Root!.Elements("Color")
-            .ToDictionary(e => e.Attribute("x:Key")!.Value, e => e.Value);
+        var colors = LoadColors("PicxyDark.xaml");
 
         Assert.Equal("#080808", colors["PicxyPrimaryBackgroundColor"]);
         Assert.Equal("#151515", colors["PicxySecondaryBackgroundColor"]);
@@ -47,16 +52,14 @@ public class ThemeAndLocalizationTests
     [Fact]
     public void AmoledTheme_IsTrueBlack()
     {
-        var colors = LoadTheme("PicxyAmoled.xaml").Root!.Elements("Color")
-            .ToDictionary(e => e.Attribute("x:Key")!.Value, e => e.Value);
+        var colors = LoadColors("PicxyAmoled.xaml");
         Assert.Equal("#000000", colors["PicxyPrimaryBackgroundColor"]);
     }
 
     [Fact]
     public void LightTheme_KeepsVioletAccent()
     {
-        var colors = LoadTheme("PicxyLight.xaml").Root!.Elements("Color")
-            .ToDictionary(e => e.Attribute("x:Key")!.Value, e => e.Value);
+        var colors = LoadColors("PicxyLight.xaml");
         Assert.Equal("#8B5CF6", colors["PicxyAccentColor"]);
     }
 

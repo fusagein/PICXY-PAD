@@ -66,37 +66,4 @@ public sealed partial class DashboardPage : Page
     private void GoDrivers_Click(object sender, RoutedEventArgs e) => NavigateTo("Drivers");
     private void GoDiagnostics_Click(object sender, RoutedEventArgs e) => NavigateTo("Diagnostics");
 
-    private void NavigateTo(string tag)
-    {
-        if (XamlRoot?.Content is not FrameworkElement root) return;
-        // Walk up to the window's NavigationView via the visual tree.
-        if (MainWindowHelpers.TryGetNavView(root) is { } nav)
-        {
-            foreach (var obj in nav.MenuItems)
-            {
-                if (obj is NavigationViewItem item && Equals(item.Tag, tag))
-                {
-                    nav.SelectedItem = item;
-                    return;
-                }
-            }
-        }
-    }
-}
-
-/// <summary>Small helper to locate the NavigationView from any page.</summary>
-public static class MainWindowHelpers
-{
-    public static NavigationView? TryGetNavView(DependencyObject root)
-    {
-        var count = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(root);
-        for (int i = 0; i < count; i++)
-        {
-            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(root, i);
-            if (child is NavigationView nav) return nav;
-            var result = TryGetNavView(child);
-            if (result is not null) return result;
-        }
-        return null;
-    }
-}
+    private void NavigateTo(string tag) => MainWindow.Instance?.NavigateToTag(tag);
