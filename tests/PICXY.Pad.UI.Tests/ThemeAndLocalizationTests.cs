@@ -29,7 +29,8 @@ public class ThemeAndLocalizationTests
                           e => e.Element("value")!.Value);
 
     private static Dictionary<string, string> LoadColors(string themeName) =>
-        LoadTheme(themeName).Root!.Elements("Color")
+        LoadTheme(themeName).Root!.Elements()
+            .Where(e => e.Name.LocalName == "Color")
             .ToDictionary(
                 e => e.Attributes().First(a => a.Name.LocalName == "Key").Value,
                 e => e.Value);
