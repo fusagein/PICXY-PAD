@@ -67,3 +67,4 @@ public sealed partial class DashboardPage : Page
     private void GoDiagnostics_Click(object sender, RoutedEventArgs e) => NavigateTo("Diagnostics");
 
     private void NavigateTo(string tag) => MainWindow.Instance?.NavigateToTag(tag);
+}
