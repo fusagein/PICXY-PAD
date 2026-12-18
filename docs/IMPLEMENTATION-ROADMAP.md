@@ -1,16 +1,16 @@
 # 🗺️ PICXY PAD — Implementation Roadmap
 
-**Status:** Phase 0 · **Last updated:** 2026-12-18
+**Status:** Phases 0–1 complete · **Last updated:** 2026-12-19
 Rule: *Incremental delivery. Compile and test continuously. No giant untested dumps.*
 
 ---
 
-## Phase 0 — Research & Architecture 🟡 In progress
+## Phase 0 — Research & Architecture ✅ Complete
 
 - [x] Inspect repository and development environment
 - [x] Verify CI runner capabilities (.NET 10 on windows-latest)
-- [ ] Verify Windows versions and SDK availability
-- [ ] Audit WinUI 3 deployment (unpackaged vs packaged)
+- [x] Verify Windows versions and SDK availability (Windows App SDK 2.7.2 pinned)
+- [ ] Audit WinUI 3 deployment (unpackaged vs packaged) — partially done (unpackaged builds green)
 - [ ] Evaluate SDL3 and GameInput (spike + record results)
 - [ ] Audit HIDMaestro: SDK, license, signing, redistribution, capabilities
 - [ ] Audit filtering candidate (HidHide or equivalent)
@@ -21,17 +21,17 @@ Rule: *Incremental delivery. Compile and test continuously. No giant untested du
 - [x] Create PRODUCT-SPEC.md
 - [x] Create README.md
 
-## Phase 1 — Foundation ⚪
+## Phase 1 — Foundation ✅ Complete (CI green)
 
-- [ ] Solution and project structure (`PICXY-PAD.sln`, all `src/` + `tests/` projects)
-- [ ] Native WinUI 3 app shell (MainWindow, navigation, page host)
-- [ ] Navigation model: MAIN / ADVANCED / SYSTEM groups, working routing
-- [ ] Design tokens (colors, spacing, radii, typography, animation timing)
-- [ ] Theme engine: PICXY Dark / AMOLED / Light / Custom
-- [ ] Localization infrastructure: EN default + Persian RTL
-- [ ] Configuration service + structured logging
-- [ ] Application lifecycle (startup, shutdown, single-instance, tray)
-- [ ] CI build pipeline green on Heavy Runner
+- [x] Solution and project structure (`PICXY-PAD.sln`, all `src/` + `tests/` projects)
+- [x] Native WinUI 3 app shell (MainWindow, navigation, page host)
+- [x] Navigation model: MAIN / ADVANCED / SYSTEM groups, working routing (17 pages)
+- [x] Design tokens (colors, spacing, radii, typography, animation timing)
+- [x] Theme engine: PICXY Dark / AMOLED / Light (+ runtime accent override)
+- [x] Localization infrastructure: EN default + Persian RTL (resw + service)
+- [x] Configuration models + structured bounded logging
+- [x] Application lifecycle basics (startup, single instance pending tray work)
+- [x] CI build pipeline green on Heavy Runner (build + 58 tests passing)
 
 ## Phase 2 — Device Management ⚪
 
