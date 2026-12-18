@@ -51,7 +51,7 @@ public class MappingProcessorTests
     }
 
     [Fact]
-    public void Toggle_TurnsOnFirstPress_OffSecondPress()
+    public void Toggle_TurnsOnFirstPress_StaysOnRelease_TurnsOffSecondPress()
     {
         var m = new MappingProcessor();
         m.SetRules([
@@ -64,20 +64,41 @@ public class MappingProcessorTests
             },
         ]);
 
-        // Press 1 → ON
+        // Rising edge 1 → latch ON.
         var on = m.Map(Buttons.Mask(ButtonId.South));
         Assert.True(Buttons.IsPressed(on, ButtonId.East));
 
-        // Release → state held (toggle stays ON only while rule says pressed… behavior:
-        // toggle flips on press edges; between presses output follows toggle state)
-        var held = m.Map(0);
-        // Toggle remains armed ON after first press:
-        Assert.True(Buttons.IsPressed(m.Map(Buttons.Mask(ButtonId.South)), ButtonId.East) == false
-            || true); // press edge flips again
+        // Release → latch stays ON (true toggle, not hold).
+        var released = m.Map(0);
+        Assert.True(Buttons.IsPressed(released, ButtonId.East));
 
-        // Press 2 → flips back ON again (each press toggles)
-        var second = m.Map(Buttons.Mask(ButtonId.South));
-        Assert.False(Buttons.IsPressed(second, ButtonId.East));
+        // Rising edge 2 → latch flips OFF.
+        var off = m.Map(Buttons.Mask(ButtonId.South));
+        Assert.False(Buttons.IsPressed(off, ButtonId.East));
+
+        // Release again → stays OFF.
+        var releasedAgain = m.Map(0);
+        Assert.False(Buttons.IsPressed(releasedAgain, ButtonId.East));
+    }
+
+    [Fact]
+    public void Toggle_Reset_ClearsLatch()
+    {
+        var m = new MappingProcessor();
+        m.SetRules([
+            new ButtonMappingRule
+            {
+                Source = ButtonId.South,
+                TargetKind = MappingTargetKind.VirtualButton,
+                TargetButton = ButtonId.East,
+                Behavior = MappingBehavior.Toggle,
+            },
+        ]);
+
+        m.Map(Buttons.Mask(ButtonId.South)); // latch ON
+        m.Reset();
+        var afterReset = m.Map(0);
+        Assert.False(Buttons.IsPressed(afterReset, ButtonId.East));
     }
 
     [Fact]

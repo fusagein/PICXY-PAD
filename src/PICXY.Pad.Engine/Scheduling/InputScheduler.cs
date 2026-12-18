@@ -108,7 +108,9 @@ public sealed class InputScheduler : IDisposable
             }
             else
             {
-                // Overrun: the system couldn't keep up — count honestly and resync.
+                // Overrun: the system couldn't keep up — count honestly and resync
+                // the schedule. Inputs are NOT released here (that would drop
+                // legitimate presses); release-all happens on stop/disconnect.
                 Interlocked.Increment(ref _missed);
                 next = Stopwatch.GetTimestamp();
             }

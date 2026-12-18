@@ -12,6 +12,7 @@ public sealed class MappingProcessor
 {
     private List<ButtonMappingRule> _rules = [];
     private readonly HashSet<ButtonId> _toggleStates = [];
+    private readonly HashSet<ButtonId> _prevPressed = [];
 
     public void SetRules(IEnumerable<ButtonMappingRule> rules)
     {
@@ -40,8 +41,9 @@ public sealed class MappingProcessor
             bool pressed = Buttons.IsPressed(rawButtons, rule.Source);
             bool apply = rule.Behavior switch
             {
-                MappingBehavior.Toggle when pressed => FlipToggle(rule.Source),
-                MappingBehavior.Toggle => false, // release edges don't flip
+                // Toggle: flip only on rising edge; output follows the latched
+                // state across releases (true toggle semantics).
+                MappingBehavior.Toggle => EvaluateToggle(rule.Source, pressed),
                 MappingBehavior.Hold => pressed,
                 MappingBehavior.Tap => pressed,      // scheduler refines tap timing later
                 MappingBehavior.LongPress => pressed, // scheduler refines later
@@ -63,9 +65,28 @@ public sealed class MappingProcessor
         return output;
     }
 
-    private bool FlipToggle(ButtonId source) => _toggleStates.Add(source)
-        ? true
-        : !_toggleStates.Remove(source) || false;
+    /// <summary>
+    /// Latched toggle: flips on the rising edge of the source button and keeps
+    /// its output state while the button is held or released.
+    /// </summary>
+    private bool EvaluateToggle(ButtonId source, bool pressed)
+    {
+        if (pressed)
+        {
+            if (!_prevPressed.Contains(source))
+            {
+                // Rising edge: flip the latch.
+                if (!_toggleStates.Add(source))
+                    _toggleStates.Remove(source);
+                _prevPressed.Add(source);
+            }
+        }
+        else
+        {
+            _prevPressed.Remove(source);
+        }
+        return _toggleStates.Contains(source);
+    }
 
     /// <summary>
     /// Find conflicts: same source mapped twice, or same virtual target from
@@ -89,5 +110,9 @@ public sealed class MappingProcessor
     }
 
     /// <summary>Reset all toggle states (used on release-all / profile switch).</summary>
-    public void Reset() => _toggleStates.Clear();
+    public void Reset()
+    {
+        _toggleStates.Clear();
+        _prevPressed.Clear();
+    }
 }
