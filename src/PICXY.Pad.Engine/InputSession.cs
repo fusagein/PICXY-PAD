@@ -5,17 +5,22 @@ using PICXY.Pad.Core.Models;
 using PICXY.Pad.Engine.Scheduling;
 
 /// <summary>
-/// One live controller session: owns the pipeline + scheduler for a single
-/// input source. Guarantees release-all on stop, device loss and disposal.
+/// One live controller session: owns the pipeline + scheduler + output router
+/// for a single input source. Guarantees release-all on stop, device loss and
+/// disposal (including held keyboard/mouse keys).
 /// UI reads <see cref="Snapshot"/> at its own visual rate (never inside
 /// the input loop).
 /// </summary>
 public sealed class InputSession : IDisposable, IAsyncDisposable
 {
     private readonly object _gate = new();
+    private readonly IOutputRouter? _router;
     private InputPipeline? _pipeline;
     private InputScheduler? _scheduler;
     private IControllerInputSource? _source;
+
+    /// <summary>Router injected by DI; tests may pass null or a test router.</summary>
+    public InputSession(IOutputRouter? router = null) => _router = router;
 
     public bool IsActive { get; private set; }
     public string? DeviceId { get; private set; }
@@ -41,11 +46,8 @@ public sealed class InputSession : IDisposable, IAsyncDisposable
             if (IsActive) return false;
 
             var pipeline = new InputPipeline();
-            pipeline.ApplyProfile(profile ?? new ProfileDocument
-            {
-                Id = "runtime-neutral",
-                Name = "Neutral",
-            });
+            pipeline.SetRouter(_router);
+            pipeline.ApplyProfile(profile ?? NeutralProfile());
 
             var scheduler = new InputScheduler(pipeline, source);
 
@@ -57,6 +59,26 @@ public sealed class InputSession : IDisposable, IAsyncDisposable
             source.DeviceLost += OnDeviceLost;
             scheduler.Start(frequencyHz);
             IsActive = true;
+            return true;
+        }
+    }
+
+    private static ProfileDocument NeutralProfile() => new()
+    {
+        Id = "runtime-neutral",
+        Name = "Neutral",
+    };
+
+    /// <summary>
+    /// Swap the active profile while streaming (hot-switch).
+    /// The pipeline gate makes the swap atomic against the processing tick.
+    /// </summary>
+    public bool UpdateProfile(ProfileDocument profile)
+    {
+        lock (_gate)
+        {
+            if (_pipeline is null) return false;
+            _pipeline.ApplyProfile(profile);
             return true;
         }
     }
@@ -117,6 +139,35 @@ public sealed class InputSession : IDisposable, IAsyncDisposable
         lock (_gate)
         {
             return _pipeline?.Raw.Clone() ?? new ControllerState();
+        }
+    }
+
+    /// <summary>Live output frame (virtual mask + held keys/mouse) — display only.</summary>
+    public OutputFrame? ActiveFrame
+    {
+        get { lock (_gate) return _pipeline?.Frame; }
+    }
+
+    /// <summary>Measured engine diagnostics (all values are real measurements).</summary>
+    public EngineDiagnosticsSnapshot GetDiagnostics()
+    {
+        lock (_gate)
+        {
+            if (_pipeline is null || !IsActive)
+                return EngineDiagnosticsSnapshot.Idle;
+
+            var frame = _pipeline.Frame;
+            return new EngineDiagnosticsSnapshot(
+                Active: true,
+                DeviceId: DeviceId,
+                Cycles: _pipeline.CycleCount,
+                MissedCycles: _scheduler?.MissedCycles ?? 0,
+                LastDurationUs: _pipeline.LastProcessDurationUs,
+                AvgDurationUs: _pipeline.AvgDurationUs,
+                MaxDurationUs: _pipeline.MaxDurationUs,
+                MeasuredHz: _scheduler?.MeasuredFrequencyHz ?? 0,
+                KeysHeld: frame.KeysDown.Count,
+                MouseButtonsHeld: frame.MouseDown.Count);
         }
     }
 

@@ -117,6 +117,62 @@ public class InputSessionTests
     }
 
     [Fact]
+    public void UpdateProfile_HotSwapsWhileStreaming()
+    {
+        var source = new FakeSource();
+        source.State.Buttons = Buttons.Mask(ButtonId.South);
+
+        using var session = new InputSession();
+        Assert.True(session.Start(source, profile: null)); // neutral: South passes
+
+        WaitUntil(() => session.Snapshot().IsPressed(ButtonId.South));
+
+        // Hot-swap: South now maps to West.
+        var swapped = new ProfileDocument
+        {
+            Id = "swap",
+            Name = "Swap",
+            ButtonMaps =
+            [
+                new ButtonMappingRule
+                {
+                    Source = ButtonId.South,
+                    TargetKind = MappingTargetKind.VirtualButton,
+                    TargetButton = ButtonId.West,
+                },
+            ],
+        };
+        Assert.True(session.UpdateProfile(swapped));
+
+        WaitUntil(() => session.Snapshot().IsPressed(ButtonId.West));
+        Assert.False(session.Snapshot().IsPressed(ButtonId.South));
+
+        session.StopAsync().GetAwaiter().GetResult();
+    }
+
+    [Fact]
+    public void GetDiagnostics_ReportsRealNumbersWhileActive()
+    {
+        var source = new FakeSource();
+        using var session = new InputSession();
+        session.Start(source, null, frequencyHz: 250);
+        Thread.Sleep(300);
+
+        var d = session.GetDiagnostics();
+        Assert.True(d.Active);
+        Assert.Equal("fake-1", d.DeviceId);
+        Assert.True(d.Cycles > 20, $"cycles={d.Cycles}");
+        Assert.True(d.AvgDurationUs > 0);
+        Assert.True(d.MaxDurationUs >= d.AvgDurationUs);
+        Assert.True(d.MeasuredHz >= 0); // measured window needs >1 s to populate
+
+        session.StopAsync().GetAwaiter().GetResult();
+        var idle = session.GetDiagnostics();
+        Assert.False(idle.Active);
+        Assert.Equal(0, idle.Cycles);
+    }
+
+    [Fact]
     public void ProfileApplied_MapsButtonsThroughSession()
     {
         var source = new FakeSource();

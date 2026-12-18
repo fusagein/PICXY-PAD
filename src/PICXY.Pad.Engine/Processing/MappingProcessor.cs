@@ -4,9 +4,10 @@ using PICXY.Pad.Core.Interfaces;
 using PICXY.Pad.Core.Models;
 
 /// <summary>
-/// Applies button mapping rules to a state, producing the mapped button mask.
-/// Conflict detection: two sources targeting the same button with different
-/// behaviours are reported so the Mapping Studio can surface them.
+/// Applies button mapping rules to a raw mask, producing:
+/// 1. the virtual button mask, and
+/// 2. keyboard/mouse entries in the per-tick <see cref="OutputFrame"/>.
+/// Conflict detection surfaces duplicate sources/targets for the Mapping Studio.
 /// </summary>
 public sealed class MappingProcessor
 {
@@ -18,17 +19,26 @@ public sealed class MappingProcessor
     {
         _rules = rules.Where(r => r.Enabled).ToList();
         _toggleStates.Clear();
+        _prevPressed.Clear();
     }
 
     public IReadOnlyList<ButtonMappingRule> Rules => _rules;
 
+    /// <summary>Virtual-mask-only mapping (kept for tests / simple callers).</summary>
+    public ulong Map(ulong rawButtons) => Map(rawButtons, frame: null);
+
     /// <summary>
-    /// Compute the output button mask from the raw mask.
-    /// Unmapped buttons pass through unchanged (identity mapping default).
+    /// Full mapping for one tick. Unmapped buttons pass through unchanged
+    /// (identity mapping default). Keyboard/Mouse/Macro targets are written
+    /// into <paramref name="frame"/> when provided.
     /// </summary>
-    public ulong Map(ulong rawButtons)
+    public ulong Map(ulong rawButtons, OutputFrame? frame)
     {
-        if (_rules.Count == 0) return rawButtons;
+        if (_rules.Count == 0)
+        {
+            if (frame is not null) frame.VirtualButtons = rawButtons;
+            return rawButtons;
+        }
 
         ulong output = rawButtons;
 
@@ -41,12 +51,11 @@ public sealed class MappingProcessor
             bool pressed = Buttons.IsPressed(rawButtons, rule.Source);
             bool apply = rule.Behavior switch
             {
-                // Toggle: flip only on rising edge; output follows the latched
-                // state across releases (true toggle semantics).
+                // Toggle: flip on rising edge; latch persists across releases.
                 MappingBehavior.Toggle => EvaluateToggle(rule.Source, pressed),
                 MappingBehavior.Hold => pressed,
-                MappingBehavior.Tap => pressed,      // scheduler refines tap timing later
-                MappingBehavior.LongPress => pressed, // scheduler refines later
+                MappingBehavior.Tap => pressed,      // scheduler refines tap timing later (Phase 4)
+                MappingBehavior.LongPress => pressed, // scheduler refines later (Phase 4)
                 _ => pressed,
             };
 
@@ -57,11 +66,22 @@ public sealed class MappingProcessor
                 case MappingTargetKind.VirtualButton when rule.TargetButton is { } target:
                     output |= Buttons.Mask(target);
                     break;
-                // Keyboard/Mouse/Macro targets are handled by the output router;
-                // the mask only carries virtual buttons.
+
+                case MappingTargetKind.Keyboard when frame is not null &&
+                                                     !string.IsNullOrWhiteSpace(rule.Key):
+                    frame.KeysDown.Add(rule.Key);
+                    break;
+
+                case MappingTargetKind.Mouse when frame is not null &&
+                                                  !string.IsNullOrWhiteSpace(rule.MouseButton):
+                    frame.MouseDown.Add(rule.MouseButton);
+                    break;
+
+                // Macro targets are evaluated by the macro scheduler (Phase 4).
             }
         }
 
+        if (frame is not null) frame.VirtualButtons = output;
         return output;
     }
 
@@ -75,7 +95,6 @@ public sealed class MappingProcessor
         {
             if (!_prevPressed.Contains(source))
             {
-                // Rising edge: flip the latch.
                 if (!_toggleStates.Add(source))
                     _toggleStates.Remove(source);
                 _prevPressed.Add(source);
@@ -90,14 +109,13 @@ public sealed class MappingProcessor
 
     /// <summary>
     /// Find conflicts: same source mapped twice, or same virtual target from
-    /// different sources with inconsistent behaviour.
+    /// different sources.
     /// </summary>
     public static IReadOnlyList<string> DetectConflicts(IReadOnlyList<ButtonMappingRule> rules)
     {
         var conflicts = new List<string>();
 
-        var bySource = rules.GroupBy(r => r.Source);
-        foreach (var group in bySource.Where(g => g.Count() > 1))
+        foreach (var group in rules.GroupBy(r => r.Source).Where(g => g.Count() > 1))
             conflicts.Add($"Source button '{group.Key}' is mapped {group.Count()} times.");
 
         var targets = rules
@@ -109,7 +127,7 @@ public sealed class MappingProcessor
         return conflicts;
     }
 
-    /// <summary>Reset all toggle states (used on release-all / profile switch).</summary>
+    /// <summary>Reset toggle latches (release-all / profile switch).</summary>
     public void Reset()
     {
         _toggleStates.Clear();

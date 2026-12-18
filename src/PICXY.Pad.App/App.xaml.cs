@@ -6,6 +6,7 @@ using PICXY.Pad.Devices;
 using PICXY.Pad.Devices.Providers;
 using PICXY.Pad.Diagnostics.Logging;
 using PICXY.Pad.Engine;
+using PICXY.Pad.Engine.Output;
 using PICXY.Pad.Infrastructure.Platform;
 
 namespace PICXY.Pad.App;
@@ -39,7 +40,10 @@ public partial class App : Application
             AppPaths.DataDirectory,
             new IDeviceProvider[] { new HidGamepadProvider(), new XInputProvider() }));
 
-        // Live controller session (pipeline + scheduler).
+        // Output routing: keyboard/mouse via SendInput (virtual backend joins Phase 5).
+        services.AddSingleton<IOutputRouter, WindowsSendOutputRouter>();
+
+        // Live controller session (pipeline + scheduler + router).
         services.AddSingleton<InputSession>();
 
         return services.BuildServiceProvider();
