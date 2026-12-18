@@ -10,7 +10,7 @@ using PICXY.Pad.Engine.Scheduling;
 /// UI reads <see cref="Snapshot"/> at its own visual rate (never inside
 /// the input loop).
 /// </summary>
-public sealed class InputSession : IAsyncDisposable
+public sealed class InputSession : IDisposable, IAsyncDisposable
 {
     private readonly object _gate = new();
     private InputPipeline? _pipeline;
