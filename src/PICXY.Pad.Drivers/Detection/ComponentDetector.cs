@@ -35,8 +35,8 @@ public sealed class ComponentDetector : IComponentDetector
                 continue;
             }
 
-            var info = new FileInfo(probe.ExpectedPath);
-            var version = info.VersionInfo.FileVersion;
+            var version = System.Diagnostics.FileVersionInfo
+                .GetVersionInfo(probe.ExpectedPath).FileVersion;
 
             if (probe.ExpectedSha256 is not null)
             {

@@ -2,6 +2,7 @@ namespace PICXY.Pad.Profiles.Validation;
 
 using PICXY.Pad.Core.Exceptions;
 using PICXY.Pad.Core.Interfaces;
+using PICXY.Pad.Core.Models;
 
 /// <summary>
 /// Strict profile validation. Imported profiles are treated as data only —

@@ -43,7 +43,7 @@ public sealed class InputPipeline : IInputProcessor
 
     public void Process(ControllerState raw)
     {
-        long start = _stopwatch.GetTimestamp();
+        long start = Stopwatch.GetTimestamp();
 
         // Working copy keeps the caller's state immutable.
         _working.CopyFrom(raw);
@@ -64,7 +64,7 @@ public sealed class InputPipeline : IInputProcessor
         // Publish atomically enough for UI readers (struct-sized fields, single writer).
         Output.CopyFrom(_working);
 
-        long end = _stopwatch.GetTimestamp();
+        long end = Stopwatch.GetTimestamp();
         _lastDurationUs = (end - start) * 1_000_000.0 / Stopwatch.Frequency;
         Interlocked.Increment(ref _cycles);
     }
