@@ -226,7 +226,11 @@ public static class DiagnosticsRunner
     {
         try
         {
-            var service = new VirtualControllerService();
+            // Same wiring as App DI (TD-005: UnconfiguredBackend until a
+            // hardware-verified driver ships).
+            var service = new VirtualControllerService(
+                new PICXY.Pad.Virtual.Backends.UnconfiguredBackend(),
+                Path.Combine(AppPaths.DataDirectory, "virtual-controllers.json"));
             var status = await service.GetStatusAsync(ct);
             string detail = status.Message is null
                 ? status.Status.ToString()
