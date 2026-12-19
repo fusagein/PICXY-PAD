@@ -8,7 +8,7 @@
     <AssemblyName>PICXY.Pad</AssemblyName>
     <ApplicationIcon>Assets\picxy.ico</ApplicationIcon>
     <UseWinUI>true</UseWinUI>
-    <!-- Program.Main owns the entry point so `--self-test` can run windowless. -->
+    <!-- Program.Main owns the entry point so the self-test flag can run windowless. -->
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <WindowsPackageType>None</WindowsPackageType>
     <ApplicationManifest>app.manifest</ApplicationManifest>
