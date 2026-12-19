@@ -83,7 +83,7 @@
                             </StackPanel>
 
                             <ToggleSwitch x:Name="InvertYToggle" Grid.Column="0"
-                                          Content="Invert Y axis" />
+                                          Header="Invert Y axis" />
                             <TextBlock Grid.Column="1" VerticalAlignment="Center"
                                        TextWrapping="Wrap" Opacity="0.75"
                                        Style="{StaticResource CaptionTextStyle}"

@@ -102,7 +102,7 @@
                             </StackPanel>
 
                             <ToggleSwitch x:Name="TapClickToggle" Grid.Column="0"
-                                          Content="Tap = left click (To-mouse mode)" />
+                                          Header="Tap = left click (To-mouse mode)" />
                             <TextBlock Grid.Column="1" VerticalAlignment="Center"
                                        TextWrapping="Wrap" Opacity="0.75"
                                        Style="{StaticResource CaptionTextStyle}"
