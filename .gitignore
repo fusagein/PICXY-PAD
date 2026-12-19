@@ -29,3 +29,6 @@ logs/
 *.pfx
 secrets.json
 .env
+
+# CI release artifacts (downloaded for verification, never committed)
+dist/
