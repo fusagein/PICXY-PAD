@@ -92,7 +92,7 @@ public class MacroAndTimingTests
         var guide = Buttons.Mask(ButtonId.Guide);
 
         m.Map(guide);
-        Assert.Equal(["combo-1"], fired);
+        Assert.Equal(new[] { "combo-1" }, fired);
 
         m.Map(guide); // held → no refire
         Assert.Single(fired);

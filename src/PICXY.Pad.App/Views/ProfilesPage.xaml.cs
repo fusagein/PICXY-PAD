@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using PICXY.Pad.Core.Exceptions;
 using PICXY.Pad.Core.Interfaces;
+using PICXY.Pad.Profiles;
 using PICXY.Pad.Profiles.Validation;
 
 /// <summary>

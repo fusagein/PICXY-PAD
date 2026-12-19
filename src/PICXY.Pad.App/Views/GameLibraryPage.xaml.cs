@@ -159,11 +159,13 @@ public sealed partial class GameLibraryPage : Page
             IsChecked = entry.AutoSwitch,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        autoBox.Toggled += async (_, _) =>
+        RoutedEventHandler onAutoChanged = async (_, _) =>
         {
             entry.AutoSwitch = autoBox.IsChecked == true;
             await PersistAsync(entry);
         };
+        autoBox.Checked += onAutoChanged;
+        autoBox.Unchecked += onAutoChanged;
         actions.Children.Add(autoBox);
 
         var remove = new Button { Content = "Remove", Padding = new Thickness(10, 4, 10, 4) };

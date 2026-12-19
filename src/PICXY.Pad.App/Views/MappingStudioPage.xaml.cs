@@ -188,7 +188,7 @@ public sealed partial class MappingStudioPage : Page
             Content = "Enabled",
             VerticalAlignment = VerticalAlignment.Center,
         };
-        enableBox.Toggled += (_, _) =>
+        RoutedEventHandler onEnabledChanged = (_, _) =>
         {
             if (_working is null) return;
             bool on = enableBox.IsChecked == true;
@@ -196,6 +196,8 @@ public sealed partial class MappingStudioPage : Page
             _working.ButtonMaps[index] = _working.ButtonMaps[index] with { Enabled = on };
             RenderConflicts();
         };
+        enableBox.Checked += onEnabledChanged;
+        enableBox.Unchecked += onEnabledChanged;
         actions.Children.Add(enableBox);
 
         var delete = new Button { Content = "Delete", Padding = new Thickness(10, 4, 10, 4) };
@@ -534,19 +536,24 @@ public sealed partial class MappingStudioPage : Page
         // Invert toggles.
         var toggles = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16 };
         _invertX = new CheckBox { Content = "Invert X" };
-        _invertX.Toggled += (_, _) =>
+        RoutedEventHandler onInvertX = (_, _) =>
         {
             if (_loading || _working is null) return;
             ActiveStickSettings().InvertX = _invertX.IsChecked == true;
             DrawCurve();
         };
+        _invertX.Checked += onInvertX;
+        _invertX.Unchecked += onInvertX;
+
         _invertY = new CheckBox { Content = "Invert Y" };
-        _invertY.Toggled += (_, _) =>
+        RoutedEventHandler onInvertY = (_, _) =>
         {
             if (_loading || _working is null) return;
             ActiveStickSettings().InvertY = _invertY.IsChecked == true;
             DrawCurve();
         };
+        _invertY.Checked += onInvertY;
+        _invertY.Unchecked += onInvertY;
         toggles.Children.Add(_invertX);
         toggles.Children.Add(_invertY);
         CurveHost.Children.Add(toggles);
