@@ -2,7 +2,10 @@
 
   <!-- 🔍 Health checks, structured logging, reports, performance -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <!-- Windows TFM: the diagnostics runner loads the HID provider (Devices
+         targets net10.0-windows10.0.19041.0). Only the App references this
+         project, which is already on the Windows TFM. -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <RootNamespace>PICXY.Pad.Diagnostics</RootNamespace>
   </PropertyGroup>
 
