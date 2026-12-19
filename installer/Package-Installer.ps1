@@ -158,6 +158,7 @@ wix build -arch x64 `
     -ext $balExt `
     -b $work `
     -b $wixSrc `
+    -b $OutDir `
     (Join-Path $wixSrc "bundle.wxs") `
     -o $exe
 if ($LASTEXITCODE -ne 0) { throw "wix build (bundle) failed ($LASTEXITCODE)" }
