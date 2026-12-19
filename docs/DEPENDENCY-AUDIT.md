@@ -24,7 +24,7 @@ Rule: *No dependency ships without verified license, version, architecture, hash
 
 | Dependency | Purpose | License | Redistribution | Status |
 |---|---|---|---|---|
-| HIDMaestro | Virtual controller backend | Verify repo license | ❓ | 🔍 Under evaluation (TD-005) |
+| HIDMaestro | Virtual controller backend | **MIT** (verified 2026-12-19 from repo LICENSE) | ✅ | ⏸️ Integration deferred — no NuGet package; driver needs WDK build + elevation (TD-005). Shipped: tested service + labeled simulated backend + honest unconfigured default. |
 | ViGEmBus | *(retired — excluded)* | — | ❌ Do not bundle | ❌ Excluded |
 | HidHide (or equivalent) | Duplicate-input filtering | Verify | ❓ | 🔍 Under evaluation (TD-006) |
 

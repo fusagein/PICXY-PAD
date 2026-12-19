@@ -43,17 +43,23 @@ Legend: ✅ Decided · 🔍 Under evaluation · ⏳ Pending
 
 ---
 
-## TD-005 — Virtual controller backend 🔍
+## TD-005 — Virtual controller backend ✅ Audited (Phase 5)
 
 **Retired:** ViGEmBus — retired, do not build around it.
 
-**Candidate:** [HIDMaestro](https://github.com/hifihedgehog/HIDMaestro) — evaluate before integration:
-- [ ] Current SDK/API surface
-- [ ] License & redistribution conditions
-- [ ] Signing requirements
-- [ ] Supported Windows versions & architectures
-- [ ] Actual device capabilities exposed
-- [ ] Pin tested release/commit + include license notices
+**Candidate:** [HIDMaestro](https://github.com/hifihedgehog/HIDMaestro) — evaluation results (2026-12-19):
+- [x] Current SDK/API surface — documented: `HMContext` → `CreateController(profile)` → `SubmitState(HMGamepadState)`; .NET 10 SDK, 344 device profiles
+- [x] License & redistribution conditions — **MIT verified** from the repository `LICENSE` file (GitHub reports `NOASSERTION` only because of an added epigraph; the grant text is standard MIT). Redistribution requires keeping the copyright + permission notice.
+- [ ] Signing requirements — x64: UMDF2 driver signed with a locally trusted self-signed certificate (no EV, no testsigning); ARM64: usbip-win2 kernel driver. Not verifiable on CI.
+- [ ] Supported Windows versions & architectures — claims x64 + ARM64; not machine-verified in this environment.
+- [x] Actual device capabilities exposed — gamepad/keyboard/mouse/touchpad HID with VID/PID cloning, XInput/DirectInput/WGI visibility.
+- [ ] Pin tested release/commit + include license notices — deferred to integration; MIT notice is mandatory in any bundle.
+
+**Integration outcome (Phase 5):** no NuGet package exists; building the SDK needs the VS2022+WDK native toolchain and the driver must be installed with elevation on the target machine — neither can be honestly verified on CI, and the spec forbids claiming untested features. Shipped instead:
+- Full app-side `VirtualControllerService` (slots ×4, lifecycle, engine→virtual routing, feedback-loop guard, duplicate-input prevention, atomic crash recovery, emergency release) — unit-tested.
+- `SimulatedVirtualBackend` — deterministic, clearly labeled simulation (never a real Windows device).
+- `UnconfiguredBackend` remains the honest default: status `NotInstalled`, attach refused with an explanation.
+- Adapter integration stays pending a signed-install design; the `IVirtualControllerBackend` abstraction keeps the app decoupled from any SDK.
 
 **Constraint:** `IVirtualControllerBackend` abstraction keeps the app replaceable — no permanent coupling to one SDK.
 

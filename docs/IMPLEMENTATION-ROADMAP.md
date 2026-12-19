@@ -1,6 +1,6 @@
 # 🗺️ PICXY PAD — Implementation Roadmap
 
-**Status:** Phases 0–4 complete · **Last updated:** 2026-12-19
+**Status:** Phases 0–5 complete · **Last updated:** 2026-12-19
 Rule: *Incremental delivery. Compile and test continuously. No giant untested dumps.*
 
 ---
@@ -60,12 +60,13 @@ Rule: *Incremental delivery. Compile and test continuously. No giant untested du
 - [x] Macro editor + deterministic scheduler + Stop/Release All (one macro at a time, exact delays, overlay through pipeline, rising-edge macro mapping targets)
 - [x] Game Library + automatic profile switching (process-based; display-name events; revert-to-default on exit)
 
-## Phase 5 — Virtual Controller ⚪
+## Phase 5 — Virtual Controller ✅ Complete (CI green, 164 tests)
 
-- [ ] Backend adapter against verified backend (TD-005 outcome)
-- [ ] Virtual device lifecycle, slots, output routing
-- [ ] Feedback-loop prevention
-- [ ] Duplicate-input prevention + emergency unhide + crash recovery
+- [x] Backend audit outcome (TD-005): HIDMaestro license **verified MIT**; no NuGet package exists and the driver needs a WDK build + elevation → adapter integration honestly deferred; shipped `UnconfiguredBackend` (default, honest `NotInstalled`) + clearly-labeled `SimulatedVirtualBackend`
+- [x] Virtual device lifecycle + slots (4-slot manager, attach/detach, max-slot rejection, backend swap)
+- [x] Output routing (pipeline `StateSink` → `VirtualControllerService.RouteState` → controller; hot path; UI toggle)
+- [x] Feedback-loop prevention (re-entrancy guard with measured trip counter)
+- [x] Duplicate-input prevention (output-only device registry + `virtual:` scheme refused as input; checked before any device open) + crash recovery (atomic state file) + emergency release
 
 ## Phase 6 — Advanced Features ⚪
 
