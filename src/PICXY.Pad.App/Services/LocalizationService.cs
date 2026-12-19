@@ -19,24 +19,26 @@ public sealed class LocalizationService
     public void Initialize(string language)
     {
         CurrentLanguage = language == "fa" ? "fa" : "en";
+        ApplyResourceSystem();
+    }
 
-        // The WinRT resource system can be unavailable — or, in bare test
-        // hosts, block indefinitely. Apply it on a worker with a hard bound so
-        // language flags always work and GetString falls back to keys.
+    /// <summary>
+    /// Applies the WinRT resource qualifier + loader for the current language.
+    /// Kept out of <see cref="SetLanguage"/> so plain language-flag tests never
+    /// touch WinRT (bare test hosts can block in the resource loader).
+    /// </summary>
+    public void ApplyResourceSystem()
+    {
         try
         {
-            string qualifier = CurrentLanguage == "fa" ? "fa-IR" : "en-US";
-            var apply = Task.Run(() =>
-            {
-                // Resource qualifiers select Strings/en-us or Strings/fa-ir.
-                Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = qualifier;
-                _loader = new ResourceLoader();
-            });
-            if (!apply.Wait(TimeSpan.FromSeconds(3)))
-                _loader = null; // timed out — key fallback in GetString
+            // Resource qualifiers select Strings/en-us or Strings/fa-ir automatically.
+            Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride =
+                CurrentLanguage == "fa" ? "fa-IR" : "en-US";
+            _loader = new ResourceLoader();
         }
         catch (Exception)
         {
+            // Resource system unavailable — GetString falls back to the key.
             _loader = null;
         }
     }
@@ -59,7 +61,7 @@ public sealed class LocalizationService
     {
         var normalized = language == "fa" ? "fa" : "en";
         if (normalized == CurrentLanguage) return;
-        Initialize(normalized);
+        CurrentLanguage = normalized;
         LanguageChanged?.Invoke(this, normalized);
     }
 }

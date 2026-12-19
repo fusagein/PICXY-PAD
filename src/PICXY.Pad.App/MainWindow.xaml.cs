@@ -140,6 +140,7 @@ public sealed partial class MainWindow : Window
     private void LanguageButton_Click(object sender, RoutedEventArgs e)
     {
         _localization.SetLanguage(_localization.CurrentLanguage == "en" ? "fa" : "en");
+        _localization.ApplyResourceSystem();
         ((FrameworkElement)Content).FlowDirection =
             _localization.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
 

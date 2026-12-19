@@ -55,6 +55,7 @@ public sealed partial class SettingsPage : Page
         if (_loading) return;
         string lang = LanguageCombo.SelectedIndex == 1 ? "fa" : "en";
         _localization.SetLanguage(lang);
+        _localization.ApplyResourceSystem();
 
         if (MainWindow.Instance?.Content is FrameworkElement root)
             root.FlowDirection = _localization.IsRightToLeft
