@@ -1,0 +1,79 @@
+<Page
+    x:Class="PICXY.Pad.App.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource PageBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Padding="24,20,24,12">
+            <TextBlock Text="Settings" Style="{StaticResource TitleTextStyle}" />
+        </Grid>
+
+        <Border Grid.Row="1" x:Name="StatusBorder" Margin="24,0,24,8" Padding="12,8"
+                CornerRadius="6" Background="{StaticResource InnerSurfaceBrush}"
+                Visibility="Collapsed">
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap"
+                       Style="{StaticResource CaptionTextStyle}" />
+        </Border>
+
+        <ScrollViewer Grid.Row="2" Padding="24,0,24,24">
+            <StackPanel Spacing="16">
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Language" Style="{StaticResource CardTitleStyle}" />
+                        <ComboBox x:Name="LanguageCombo" HorizontalAlignment="Stretch"
+                                  MinWidth="220" SelectionChanged="Language_SelectionChanged" />
+                        <TextBlock
+                            Text="Switches navigation titles and resource strings; RTL flips the layout for Persian."
+                            Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Startup" Style="{StaticResource CardTitleStyle}" />
+                        <ToggleSwitch x:Name="StartupToggle" Header="Start with Windows (per-user, reversible)"
+                                      Toggled="Startup_Toggled" />
+                        <TextBlock
+                            Text="Writes or removes a single HKCU Run entry pointing at this executable — no service, no driver, no elevation (spec §30.7 / portable requirements)."
+                            Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Storage" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock x:Name="StorageText" Text=""
+                                   Style="{StaticResource SubtitleTextStyle}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Open data folder" Click="OpenData_Click" />
+                            <Button Content="Open logs folder" Click="OpenLogs_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Privacy" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock
+                            Text="PICXY PAD has no telemetry, no account, and no network client — there is nothing to opt in or out of. Diagnostics export only happens when you press Export on the Diagnostics page."
+                            Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="About this build" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock x:Name="BuildText" Text=""
+                                   Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PICXY.Pad.App.Services;
 using PICXY.Pad.App.Views;
+using PICXY.Pad.Core.Interfaces;
 
 namespace PICXY.Pad.App;
 
@@ -23,8 +24,13 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
 
         _localization = App.Services.GetRequiredService<LocalizationService>();
-        _localization.Initialize("en");
+        // Phase 7: honour the persisted language (App loaded settings first).
+        var settings = App.Services.GetRequiredService<ISettingsService>();
+        _localization.Initialize(settings.Current.Language);
         _localization.LanguageChanged += (_, _) => ApplyLocalizedTitles();
+        ((FrameworkElement)Content).FlowDirection = _localization.IsRightToLeft
+            ? FlowDirection.RightToLeft
+            : FlowDirection.LeftToRight;
 
         NavView.ItemInvoked += NavView_ItemInvoked;
         ContentFrame.Navigate(typeof(DashboardPage));
@@ -62,8 +68,11 @@ public sealed partial class MainWindow : Window
             "Touchpad" => typeof(TouchpadPage),
             "Haptics" => typeof(HapticsPage),
             "Diagnostics" => typeof(DiagnosticsPage),
-            // Remaining modules render through the parameterized module page —
-            // each shows its honest phase status until implemented.
+            // Phase 7: drivers (read-only detection), appearance, settings.
+            "Drivers" => typeof(DriversPage),
+            "Appearance" => typeof(AppearancePage),
+            "Settings" => typeof(SettingsPage),
+            // Unknown tags fall through to the honest placeholder page.
             _ => typeof(ModulePage),
         };
 
@@ -90,6 +99,23 @@ public sealed partial class MainWindow : Window
         _localization.SetLanguage(_localization.CurrentLanguage == "en" ? "fa" : "en");
         ((FrameworkElement)Content).FlowDirection =
             _localization.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+
+        // Persist the choice (Phase 7).
+        _ = PersistLanguageAsync(_localization.CurrentLanguage);
+    }
+
+    private static async Task PersistLanguageAsync(string language)
+    {
+        try
+        {
+            var settings = App.Services.GetRequiredService<ISettingsService>();
+            settings.Current.Language = language;
+            await settings.SaveAsync();
+        }
+        catch (Exception ex)
+        {
+            App.Logger.Warn("App", $"Language persistence failed: {ex.Message}");
+        }
     }
 
     private void ApplyLocalizedTitles()

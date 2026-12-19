@@ -1,0 +1,67 @@
+<Page
+    x:Class="PICXY.Pad.App.Views.AppearancePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource PageBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Padding="24,20,24,12">
+            <TextBlock Text="Appearance" Style="{StaticResource TitleTextStyle}" />
+            <Button x:Name="SaveButton" Content="Save appearance"
+                    HorizontalAlignment="Right" VerticalAlignment="Center"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Click="Save_Click" />
+        </Grid>
+
+        <Border Grid.Row="1" x:Name="StatusBorder" Margin="24,0,24,8" Padding="12,8"
+                CornerRadius="6" Background="{StaticResource InnerSurfaceBrush}"
+                Visibility="Collapsed">
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap"
+                       Style="{StaticResource CaptionTextStyle}" />
+        </Border>
+
+        <ScrollViewer Grid.Row="2" Padding="24,0,24,24">
+            <StackPanel Spacing="16">
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Theme" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock
+                            Text="Dark is the default; AMOLED is pure-black for OLED displays; Light keeps the violet accent. Applied instantly, saved with the button above."
+                            Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        <ComboBox x:Name="ThemeCombo" HorizontalAlignment="Stretch"
+                                  SelectionChanged="Theme_SelectionChanged" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Accent colour" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock
+                            Text="Pick any colour — it is applied to brushes live (accent, hover, pressed and subtle variants). No colour is hardcoded into pages (spec §40)."
+                            Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        <ColorPicker x:Name="AccentPicker" IsAlphaEnabled="False"
+                                     IsHexInputVisible="True" IsMoreButtonVisible="False"
+                                     MinWidth="300" HorizontalAlignment="Left"
+                                     ColorChanged="Accent_ColorChanged" />
+                        <Button Content="Reset to default accent" Click="ResetAccent_Click"
+                                HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Layout" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock
+                            Text="Density, font scale, sidebar width and reduced-motion options exist in the settings schema but are not wired to the UI yet — they are not exposed here so no dead control ships (spec §40)."
+                            Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

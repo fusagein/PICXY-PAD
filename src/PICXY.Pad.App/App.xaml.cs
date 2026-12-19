@@ -10,6 +10,7 @@ using PICXY.Pad.Engine.Output;
 using PICXY.Pad.Games;
 using PICXY.Pad.Games.Detection;
 using PICXY.Pad.Infrastructure.Platform;
+using PICXY.Pad.Infrastructure.Settings;
 using PICXY.Pad.Profiles;
 using PICXY.Pad.Profiles.Calibration;
 using PICXY.Pad.Profiles.Macros;
@@ -54,6 +55,9 @@ public partial class App : Application
         // Live controller session (pipeline + scheduler + router).
         services.AddSingleton<InputSession>();
 
+        // Settings (Phase 7): JSON-backed, atomic writes, corruption-tolerant.
+        services.AddSingleton<ISettingsService>(_ => new JsonSettingsService());
+
         // Profiles (Phase 4): store, resolver, calibration, macros, game library.
         var dataDir = AppPaths.DataDirectory;
         services.AddSingleton<IProfileStore>(_ =>
@@ -91,6 +95,10 @@ public partial class App : Application
     {
         Logger.Info("App", $"PICXY PAD starting (portable={AppPaths.IsPortable})");
 
+        // Phase 7: load persisted settings and apply theme/accent/language
+        // before the window shows (file read is local and fast).
+        ApplyPersistedSettings();
+
         // Kick off the first device scan (events update the UI asynchronously).
         _ = Services.GetRequiredService<IDeviceManager>().RefreshAsync();
 
@@ -100,6 +108,27 @@ public partial class App : Application
 
         var window = new MainWindow();
         window.Activate();
+    }
+
+    private void ApplyPersistedSettings()
+    {
+        try
+        {
+            var settingsService = Services.GetRequiredService<ISettingsService>();
+            settingsService.LoadAsync().GetAwaiter().GetResult();
+            var settings = settingsService.Current;
+
+            Services.GetRequiredService<ThemeService>().Apply(settings.Theme);
+            Services.GetRequiredService<ThemeService>().ApplyAccent(settings.AccentColor);
+            Services.GetRequiredService<LocalizationService>().Initialize(settings.Language);
+
+            Logger.Info("App",
+                $"Settings loaded (theme={settings.Theme}, language={settings.Language}).");
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("App", "Settings apply failed — continuing with defaults", ex);
+        }
     }
 
     private async Task RestoreStateAsync(IProfileResolver resolver)

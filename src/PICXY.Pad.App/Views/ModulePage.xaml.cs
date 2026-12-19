@@ -11,12 +11,8 @@ public sealed partial class ModulePage : Page
 {
     private static readonly Dictionary<string, (string Title, string Phase, string Status)> Modules = new()
     {
-        ["Drivers"] = ("Drivers & Components", "Phase 7",
-            "Read-only component detection and signature verification are implemented; install/repair/remove with consent and rollback arrive in Phase 7."),
-        ["Appearance"] = ("Appearance", "Phase 7",
-            "Theme engine (Dark/AMOLED/Light) and design tokens are live. The appearance UI completes in Phase 7."),
-        ["Settings"] = ("Settings", "Phase 7",
-            "Settings schema exists in Core; the settings UI and persistence service complete in Phase 7."),
+        // Every roadmap module now has a real page (Phases 0–7). This
+        // placeholder remains only for unknown navigation tags.
     };
 
     public ModulePage()

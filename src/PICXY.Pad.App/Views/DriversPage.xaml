@@ -1,0 +1,62 @@
+<Page
+    x:Class="PICXY.Pad.App.Views.DriversPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource PageBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Padding="24,20,24,12">
+            <TextBlock Text="Drivers &amp; Components" Style="{StaticResource TitleTextStyle}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                        VerticalAlignment="Center" Spacing="8">
+                <Button Content="Copy report" Click="Copy_Click" />
+                <Button Content="Refresh" Style="{StaticResource AccentButtonStyle}"
+                        Click="Refresh_Click" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" x:Name="StatusBorder" Margin="24,0,24,8" Padding="12,8"
+                CornerRadius="6" Background="{StaticResource InnerSurfaceBrush}"
+                Visibility="Collapsed">
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap"
+                       Style="{StaticResource CaptionTextStyle}" />
+        </Border>
+
+        <ScrollViewer Grid.Row="2" Padding="24,0,24,24">
+            <StackPanel Spacing="12">
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Honest capability statement" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock
+                            Text="Detection only — install / repair / remove / rollback of driver payloads is NOT available in this build. No virtual-controller driver payload ships with PICXY PAD (TD-005: HIDMaestro is MIT-licensed but needs a WDK build and elevation; integration is deferred). This page reports exactly what it finds on this machine and never claims a driver is installed when it is not."
+                            Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Detected components" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock x:Name="ComponentsText" Text="Run Refresh to scan…"
+                                   Style="{StaticResource SubtitleTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Code signature" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock x:Name="SignatureText" Text=""
+                                   Style="{StaticResource SubtitleTextStyle}" TextWrapping="Wrap" />
+                        <TextBlock
+                            Text="Release builds must be Authenticode-signed before distribution; development builds are intentionally unsigned and say so."
+                            Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" Opacity="0.75" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>
