@@ -3,6 +3,9 @@
   PICXY PAD — Burn bootstrapper: produces PICXY-PAD-Setup-x64.exe that
   carries the MSI (fully offline: .NET and Windows App SDK are self-contained
   inside the application payload — no runtime downloads, spec §23/§30).
+  The MIT license step is shown by the MSI UI (WixUI_InstallDir +
+  WixUILicenseRtf); this bootstrapper uses the standard hyperlinkLicense
+  theme for the chain experience.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
@@ -15,13 +18,15 @@
 
     <BootstrapperApplication>
       <bal:WixStandardBootstrapperApplication
-          LicenseFile="license.rtf"
-          ShowVersion="yes" />
+          Theme="hyperlinkLicense"
+          LicenseUrl="" />
     </BootstrapperApplication>
 
-    <MsiPackage
-        SourceFile="PICXY-PAD-Setup-x64.msi"
-        Vital="yes"
-        DisplayName="PICXY PAD" />
+    <Chain>
+      <MsiPackage
+          SourceFile="PICXY-PAD-Setup-x64.msi"
+          Vital="yes"
+          DisplayName="PICXY PAD" />
+    </Chain>
   </Bundle>
 </Wix>
