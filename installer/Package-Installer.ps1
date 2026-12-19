@@ -167,9 +167,11 @@ Write-Host "Installer ready:"
 Write-Host "  $exe"
 $hash = (Get-FileHash -Path $exe -Algorithm SHA256).Hash.ToLowerInvariant()
 $sumsPath = Join-Path $OutDir "SHA256SUMS.txt"
+# Force array — single-line Get-Content returns a string and "+" would
+# concatenate the two hash lines into one (bug seen in run 50487140166).
 $existing = @()
 if (Test-Path $sumsPath) {
-    $existing = Get-Content $sumsPath | Where-Object { $_ -notmatch "PICXY-PAD-Setup-x64\.exe$" }
+    $existing = @(Get-Content $sumsPath | Where-Object { $_ -notmatch "PICXY-PAD-Setup-x64\.exe$" })
 }
-($existing + "$hash  PICXY-PAD-Setup-x64.exe") | Set-Content -Path $sumsPath -Encoding ascii
+(@($existing) + "$hash  PICXY-PAD-Setup-x64.exe") | Set-Content -Path $sumsPath -Encoding ascii
 Write-Host "  SHA-256: $hash"

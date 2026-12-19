@@ -49,11 +49,14 @@ Compress-Archive -Path $stage -DestinationPath $zip -CompressionLevel Optimal
 Write-Host "[4/4] SHA-256"
 $hash = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLowerInvariant()
 $sumsPath = Join-Path $OutDir "SHA256SUMS.txt"
+# Force array: Get-Content returns a bare string for single-line files, and
+# "string + string" would concatenate instead of adding a line (observed in
+# run 50487140166 — merged SHA256SUMS.txt).
 $existing = @()
 if (Test-Path $sumsPath) {
-    $existing = Get-Content $sumsPath | Where-Object { $_ -notmatch "PICXY-PAD-Portable-x64\.zip$" }
+    $existing = @(Get-Content $sumsPath | Where-Object { $_ -notmatch "PICXY-PAD-Portable-x64\.zip$" })
 }
-($existing + "$hash  PICXY-PAD-Portable-x64.zip") | Set-Content -Path $sumsPath -Encoding ascii
+(@($existing) + "$hash  PICXY-PAD-Portable-x64.zip") | Set-Content -Path $sumsPath -Encoding ascii
 
 Write-Host "Portable edition ready:"
 Write-Host "  $zip"

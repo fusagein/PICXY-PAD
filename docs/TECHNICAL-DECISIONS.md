@@ -135,3 +135,16 @@ See [DEPENDENCY-AUDIT.md](DEPENDENCY-AUDIT.md).
 **Why:** the original parser offsets were self-consistent with synthetic fixtures but disagreed with every hardware-derived source; raw counts avoid inventing scale factors we cannot verify without devices.
 
 **Alternatives considered:** parse scaled °/s directly (rejected — DS4 scale not verified); single layout for both Sony families (rejected — hid-playstation documents different bodies); ship a rumble test button anyway (rejected — would be fake).
+
+## TD-015 — Release engineering: windowless self-test & test-host constraint (Phase 8) ✅
+
+**Decision:**
+
+1. **`--self-test` runs windowless through a custom `Program.Main`** (`DISABLE_XAML_GENERATED_MAIN`). The self-test performs bootstrap → portable-path detection → settings/profile/resolver loads, writes `selftest.log`, exits 0/1. The in-App `--self-test` path was removed after it crashed with `0xC00000FD` (stack overflow) inside the WinUI launch path on the CI runner. CI extracts the portable zip on a clean directory and asserts exit 0 before the installer is built.
+2. **WiX Toolset stays pinned to 5.0.2** — v7 triggers the OSMF EULA prompt (WIX7015), which we must not accept on the user's behalf; extensions pinned to the same version, plain `5.0.2` (metadata suffix breaks restore).
+3. **UI tests must not reference `PICXY.Pad.App` types.** Any test whose signature loads the App assembly triggers the WinAppSDK module initializer inside the bare `dotnet test` host, which deadlocks test startup (observed: three consecutive 28-minute UI-step hangs; removing the referencing test fixed it immediately — run 50487140166). UI.Tests therefore stays a pure static-analysis suite (theme XML, resw parity); behavioural tests live in Unit/Engine/Integration/Device projects. Language-switch behaviour needs a WinAppSDK-aware host before it can be tested at UI level (follow-up).
+4. **`SHA256SUMS.txt` assembly casts `Get-Content` to an array** — a single-line file yields a bare string and `+` concatenates instead of appending a line (produced a merged sums file in run 50487140166; fixed in both packaging scripts, values verified manually).
+
+**Why:** honest, CI-enforceable release gates beat in-app self-tests that depend on the UI stack; the test-host rule is empirical (three hangs + one clean control run).
+
+**Alternatives considered:** self-test inside the running app (rejected — crashes in WinUI path on runner); accept WiX 7 EULA (rejected — TD-004/TD-008, consent required); give UI tests a XAML test host (follow-up, not blocking release).

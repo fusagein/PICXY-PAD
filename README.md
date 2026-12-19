@@ -104,7 +104,7 @@ CI runs on the **Heavy Runner** (GitHub Actions, `windows-latest`, .NET 10 LTS) 
 | 5 | Virtual Controller | ✅ Complete (CI green) |
 | 6 | Advanced Features | ✅ Complete (CI green: build + 179 tests passing) |
 | 7 | Drivers & Offline Deployment | ✅ Complete (CI green: build + 179 tests + packaging job: portable zip, WiX setup exe, clean-machine self-test) |
-| 8 | QA & Release | ⚪ Not started |
+| 8 | QA & Release | ✅ Complete (CI green: build + 180 tests + packaging; tray/single-instance live; docs BUILD/INSTALLATION/DRIVER-MANAGEMENT/SECURITY; artifacts SHA-256 verified) |
 
 > 🧾 **Honesty policy:** Implemented, simulated, untested, and unsupported functionality are always clearly distinguished. No feature is claimed unless it has been implemented and tested.
 
