@@ -27,8 +27,12 @@ dotnet publish (Join-Path $root "src/PICXY.Pad.App/PICXY.Pad.App.csproj") `
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
 
 Write-Host "[2/6] WiX toolchain"
+# Pinned to WiX v5: v7 introduced the Open Source Maintenance Fee EULA
+# (WIX7015) which we do not accept on the user's behalf. v5 is the current
+# supported pre-OSMF line and matches the syntax used in installer/wix/*.wxs.
+$wixVersion = "5.0.2"
 if (-not (Get-Command wix -ErrorAction SilentlyContinue)) {
-    dotnet tool install --global wix
+    dotnet tool install --global wix --version $wixVersion
     if ($LASTEXITCODE -ne 0) { throw "wix tool install failed" }
     $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
 }
