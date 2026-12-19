@@ -249,13 +249,13 @@ public sealed partial class VirtualControllerPage : Page
             ShowStatus($"Attached {outputType} into slot {slot + 1} " +
                        (_service.Backend is SimulatedVirtualBackend ? "(simulated)." : "."));
         }
-        catch (PicxyException ex)
-        {
-            ShowStatus(ex.Message, error: true);
-        }
         catch (BackendException ex)
         {
             ShowStatus($"Backend refused: {ex.Message}", error: true);
+        }
+        catch (PicxyException ex)
+        {
+            ShowStatus(ex.Message, error: true);
         }
     }
 
