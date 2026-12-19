@@ -52,6 +52,7 @@ public sealed class InputSession : IDisposable, IAsyncDisposable, IMacroSink
             pipeline.SetRouter(_router);
             pipeline.ApplyProfile(profile ?? NeutralProfile());
             pipeline.MacroTrigger += id => MacroTriggerRequested?.Invoke(this, id);
+            pipeline.StateSink = _stateSink;
 
             var scheduler = new InputScheduler(pipeline, source);
 
@@ -77,6 +78,21 @@ public sealed class InputSession : IDisposable, IAsyncDisposable, IMacroSink
     public void SetMacroOverlay(ulong mask)
     {
         lock (_gate) _pipeline?.SetMacroOverlay(mask);
+    }
+
+    private Action<ControllerState>? _stateSink;
+
+    /// <summary>
+    /// Route processed output states to a sink (virtual controller, Phase 5).
+    /// Applied immediately when a pipeline exists and remembered across restarts.
+    /// </summary>
+    public void SetStateSink(Action<ControllerState>? sink)
+    {
+        lock (_gate)
+        {
+            _stateSink = sink;
+            if (_pipeline is not null) _pipeline.StateSink = sink;
+        }
     }
 
     /// <summary>
@@ -127,6 +143,7 @@ public sealed class InputSession : IDisposable, IAsyncDisposable, IMacroSink
         source?.Dispose();
 
         lock (_gate) { _pipeline = null; DeviceId = null; }
+        // _stateSink is kept: routing must resume automatically on next Start.
 
         Ended?.Invoke(this, reason);
     }

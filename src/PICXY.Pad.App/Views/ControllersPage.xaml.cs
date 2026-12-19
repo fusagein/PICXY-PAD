@@ -191,6 +191,16 @@ public sealed partial class ControllersPage : Page
             return;
         }
 
+        // Duplicate-input prevention (Phase 5): never open our own virtual
+        // output device as an input source — that would close the feedback loop.
+        var virtualService = App.Services.GetRequiredService<Virtual.VirtualControllerService>();
+        if (virtualService.IsOutputDevice(deviceId))
+        {
+            CountText.Text = "Blocked: that device is a PICXY PAD virtual output — " +
+                             "feedback-loop prevention is active.";
+            return;
+        }
+
         // Only one live session at a time in Phase 2.
         if (_session.IsActive)
             await _session.StopAsync("switching-device");

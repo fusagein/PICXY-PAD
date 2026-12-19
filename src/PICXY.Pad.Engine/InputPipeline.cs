@@ -69,6 +69,12 @@ public sealed class InputPipeline : IInputProcessor
     public void SetMacroOverlay(ulong mask) =>
         Interlocked.Exchange(ref _macroOverlay, (long)mask);
 
+    /// <summary>
+    /// Optional per-tick output-state sink (virtual controller routing, Phase 5).
+    /// Invoked after publish with the processed state; must be non-blocking.
+    /// </summary>
+    public Action<ControllerState>? StateSink { get; set; }
+
     public void ApplyProfile(ProfileDocument profile)
     {
         lock (_profileGate)
@@ -120,6 +126,9 @@ public sealed class InputPipeline : IInputProcessor
 
             // Publish output for UI readers.
             Output.CopyFrom(_working);
+
+            // Virtual-controller routing (Phase 5): same processed state, must not block.
+            StateSink?.Invoke(Output);
 
             // Materialize the frame (transitions only; non-blocking by contract).
             _router?.Apply(_frame);

@@ -19,6 +19,7 @@
     <ProjectReference Include="..\..\src\PICXY.Pad.Profiles\PICXY.Pad.Profiles.csproj" />
     <ProjectReference Include="..\..\src\PICXY.Pad.Infrastructure\PICXY.Pad.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\PICXY.Pad.Games\PICXY.Pad.Games.csproj" />
+    <ProjectReference Include="..\..\src\PICXY.Pad.Virtual\PICXY.Pad.Virtual.csproj" />
   </ItemGroup>
 
 </Project>

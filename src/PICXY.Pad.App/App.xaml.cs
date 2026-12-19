@@ -14,6 +14,8 @@ using PICXY.Pad.Profiles;
 using PICXY.Pad.Profiles.Calibration;
 using PICXY.Pad.Profiles.Macros;
 using PICXY.Pad.Profiles.Storage;
+using PICXY.Pad.Virtual;
+using PICXY.Pad.Virtual.Backends;
 
 namespace PICXY.Pad.App;
 
@@ -75,6 +77,13 @@ public partial class App : Application
         services.AddSingleton<ProcessGameDetectionService>();
         services.AddSingleton<GameProfileSwitchingService>();
 
+        // Virtual controller (Phase 5): honest unconfigured backend until a
+        // verified driver backend is integrated (TD-005); UI can enable the
+        // clearly-labeled simulated backend for testing.
+        services.AddSingleton(_ => new VirtualControllerService(
+            new UnconfiguredBackend(),
+            Path.Combine(dataDir, "virtual-controllers.json")));
+
         return services.BuildServiceProvider();
     }
 
@@ -112,6 +121,12 @@ public partial class App : Application
             var switching = Services.GetRequiredService<GameProfileSwitchingService>();
             await switching.ReloadAsync().ConfigureAwait(false);
             switching.StartBackgroundScan(TimeSpan.FromSeconds(2));
+
+            // Virtual controller: recover slots from a previous run and route
+            // engine output (no-op while no controller is attached).
+            var virtualService = Services.GetRequiredService<VirtualControllerService>();
+            await virtualService.RecoverAsync().ConfigureAwait(false);
+            session.SetStateSink(virtualService.RouteState);
 
             Logger.Info("App", "Profile resolver + game switching restored.");
         }

@@ -1,5 +1,7 @@
 namespace PICXY.Pad.Core.Interfaces;
 
+using PICXY.Pad.Core.Models;
+
 /// <summary>Status of a virtual-controller backend as reported by the backend itself.</summary>
 public enum BackendStatus
 {
@@ -52,6 +54,12 @@ public interface IVirtualController : IDisposable
 
     /// <summary>Submit one output frame. Must not block.</summary>
     void Submit(ReadOnlySpan<byte> outputReport);
+
+    /// <summary>
+    /// Submit a processed controller state; the controller encodes it to its
+    /// own wire format. Must not block.
+    /// </summary>
+    void SubmitState(ControllerState state);
 
     /// <summary>Release all buttons/triggers/sticks (safe neutral frame).</summary>
     void ReleaseAll();

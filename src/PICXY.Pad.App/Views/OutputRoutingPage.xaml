@@ -1,0 +1,81 @@
+<Page
+    x:Class="PICXY.Pad.App.Views.OutputRoutingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource PageBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Padding="24,20,24,12">
+            <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                <TextBlock Text="Output Routing" Style="{StaticResource TitleTextStyle}" />
+                <TextBlock x:Name="RouteStateText" Text=""
+                           Style="{StaticResource SubtitleTextStyle}"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button x:Name="UnhideButton" Content="Emergency Release &amp; Unhide"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Click="Unhide_Click" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" x:Name="StatusBorder" Margin="24,0,24,8" Padding="12,8"
+                CornerRadius="6" Background="{StaticResource InnerSurfaceBrush}"
+                Visibility="Collapsed">
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap"
+                       Style="{StaticResource CaptionTextStyle}" />
+        </Border>
+
+        <ScrollViewer Grid.Row="2" Padding="24,0,24,24">
+            <StackPanel Spacing="16">
+                <!-- Master switch -->
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Engine → virtual controller"
+                                   Style="{StaticResource CardTitleStyle}" />
+                        <CheckBox x:Name="RoutingBox"
+                                  Content="Route processed engine output to the attached virtual controller"
+                                  Checked="Routing_Changed"
+                                  Unchecked="Routing_Changed" />
+                        <TextBlock
+                            Text="When a virtual controller is attached, every processed engine state is submitted to it (hot path, non-blocking). With no controller attached this route is a no-op."
+                            Style="{StaticResource CaptionTextStyle}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Protections -->
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Protections" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock x:Name="ProtectionText" Text=""
+                                   Style="{StaticResource SubtitleTextStyle}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock x:Name="ProtectionDetailText" Text=""
+                                   Style="{StaticResource CaptionTextStyle}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Live counters -->
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Measured counters" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock x:Name="CountersText" Text=""
+                                   Style="{StaticResource SubtitleTextStyle}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock
+                            Text="Values are real measurements from this run — resets on app restart."
+                            Style="{StaticResource CaptionTextStyle}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>
