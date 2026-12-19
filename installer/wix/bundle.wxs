@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PICXY PAD — Burn bootstrapper: produces PICXY-PAD-Setup-x64.exe that
+  carries the MSI (fully offline: .NET and Windows App SDK are self-contained
+  inside the application payload — no runtime downloads, spec §23/§30).
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle
+      Name="PICXY PAD Setup"
+      Manufacturer="PICXY STUDIO"
+      Version="1.0.0"
+      UpgradeCode="D42C8B19-5A73-4E92-8F60-9B1E3C7A20D5"
+      IconSourceFile="picxy.ico">
+
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication
+          LicenseFile="license.rtf"
+          ShowVersion="yes" />
+    </BootstrapperApplication>
+
+    <MsiPackage
+        SourceFile="PICXY-PAD-Setup-x64.msi"
+        Vital="yes"
+        DisplayName="PICXY PAD" />
+  </Bundle>
+</Wix>

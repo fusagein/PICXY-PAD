@@ -56,3 +56,52 @@ jobs:
           name: build-output
           path: src/PICXY.Pad.App/bin/Release
           retention-days: 30
+
+  # Phase 7: release artifacts (spec §29 portable zip + §30 WiX setup exe).
+  # Runs only after the full test suite is green.
+  package:
+    needs: build-test
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🧰 Setup .NET 10 LTS
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: 📦 Restore dependencies
+        run: dotnet restore PICXY-PAD.sln
+
+      - name: 🗜️ Build Portable edition (spec §29)
+        shell: pwsh
+        run: ./installer/Package-Portable.ps1
+
+      - name: 📦 Build offline installer — WiX (spec §30)
+        shell: pwsh
+        run: ./installer/Package-Installer.ps1
+
+      - name: 🧪 Clean-machine self-test (extract portable zip, run --self-test)
+        shell: pwsh
+        run: |
+          $testDir = Join-Path $env:RUNNER_TEMP "selftest"
+          if (Test-Path $testDir) { Remove-Item $testDir -Recurse -Force }
+          Expand-Archive dist/PICXY-PAD-Portable-x64.zip -DestinationPath $testDir
+          $exe = Get-ChildItem $testDir -Recurse -Filter PICXY.Pad.exe | Select-Object -First 1
+          if (-not $exe) { throw "PICXY.Pad.exe not found in portable zip" }
+          $p = Start-Process $exe.FullName -ArgumentList "--self-test" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "self-test failed with exit code $($p.ExitCode)" }
+          Write-Host "✅ self-test passed (exit 0) on extracted portable payload"
+
+      - name: 📤 Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts
+          path: |
+            dist/PICXY-PAD-Portable-x64.zip
+            dist/PICXY-PAD-Setup-x64.exe
+            dist/SHA256SUMS.txt
+          retention-days: 90

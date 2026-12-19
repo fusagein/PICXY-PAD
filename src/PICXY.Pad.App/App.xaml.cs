@@ -114,6 +114,16 @@ public partial class App : Application
     {
         Logger.Info("App", $"PICXY PAD starting (portable={AppPaths.IsPortable})");
 
+        // Phase 7: `--self-test` verifies a clean-machine launch end-to-end
+        // (settings + profile store + services) and exits with a code the CI
+        // packaging job asserts on. No window is shown.
+        if (args.Arguments?.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Any(a => string.Equals(a, "--self-test", StringComparison.OrdinalIgnoreCase)) == true)
+        {
+            RunSelfTest();
+            return;
+        }
+
         // Phase 7: load persisted settings and apply theme/accent/language
         // before the window shows (file read is local and fast).
         ApplyPersistedSettings();
@@ -127,6 +137,35 @@ public partial class App : Application
 
         var window = new MainWindow();
         window.Activate();
+    }
+
+    private void RunSelfTest()
+    {
+        int exitCode = 0;
+        try
+        {
+            var settingsService = Services.GetRequiredService<ISettingsService>();
+            settingsService.LoadAsync().GetAwaiter().GetResult();
+
+            var profiles = Services.GetRequiredService<IProfileStore>();
+            profiles.LoadAllAsync().GetAwaiter().GetResult();
+
+            var resolver = Services.GetRequiredService<IProfileResolver>();
+            if (resolver is ProfileResolver concrete)
+                concrete.LoadStateAsync().GetAwaiter().GetResult();
+
+            Logger.Info("SelfTest",
+                $"OK (portable={AppPaths.IsPortable}, profiles loaded, settings loaded).");
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("SelfTest", "FAILED", ex);
+            exitCode = 1;
+        }
+        finally
+        {
+            Environment.Exit(exitCode);
+        }
     }
 
     private void ApplyPersistedSettings()
