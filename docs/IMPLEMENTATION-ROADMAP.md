@@ -68,12 +68,15 @@ Rule: *Incremental delivery. Compile and test continuously. No giant untested du
 - [x] Feedback-loop prevention (re-entrancy guard with measured trip counter)
 - [x] Duplicate-input prevention (output-only device registry + `virtual:` scheme refused as input; checked before any device open) + crash recovery (atomic state file) + emergency release
 
-## Phase 6 — Advanced Features ⚪
+## Phase 6 — Advanced Features ✅ Complete (CI green, 179 tests)
 
-- [ ] Motion & gyroscope (sensitivity, calibration, gyro-to-stick/mouse)
-- [ ] Touchpad (mouse/stick, gestures, sensitivity)
-- [ ] Haptics, lighting, adaptive triggers (supported devices only)
-- [ ] Diagnostics Center (quick/full diagnosis, export, logs)
+- [x] Parser layout corrections from primary sources (TD-014): DS4 BT header **+2** (was +1), DS4 analog triggers at **[8]/[9]** (was off-by-one into R2/timestamp), gyro 13-18, accel 19-24, touch finger 35-42 (12-bit x/y, contact MSB0)
+- [x] DualSense report layout as its own branch (PIDs 0x0CE6/0x0DF2): triggers [5]/[6], buttons [8-11], gyro [16-21], accel [22-27], touch [33-36] (4-byte finger format)
+- [x] Motion & gyroscope: raw i16 sensor counts on `ControllerState`, per-profile gyro → right stick (yaw/pitch add, sensitivity, invert-Y), Motion page with live readout
+- [x] Touchpad: normalized finger 1 coordinates, per-profile touch → mouse (relative deltas + tap-click pulse: release <250 ms, travel <3%, 80 ms click) and touch → right stick, Touchpad page with visual pad
+- [x] Relative mouse output: `OutputFrame.MouseDeltaX/Y` → SendInput `MOUSEEVENTF_MOVE` with fractional accumulation + measured `MoveCount`
+- [x] Haptics & lighting: **honest NOT-IMPLEMENTED page** (no verified HID output-report path; §40 forbids dead controls — no fake rumble button)
+- [x] Diagnostics Center: `DiagnosticsRunner` (settings file, profile-store validation, en↔fa resw parity, measured engine micro-benchmark over 20k ticks, virtual backend status, provider load, logs) + Diagnostics page with JSON export and clipboard copy + `ReswParityTests`
 
 ## Phase 7 — Drivers & Offline Deployment ⚪
 
@@ -98,6 +101,6 @@ Rule: *Incremental delivery. Compile and test continuously. No giant untested du
 
 | Blocker | Phase | Resolution needed |
 |---|---|---|
-| HIDMaestro license/redistribution not yet verified | 0, 5 | Manual repo audit |
-| Real hardware unavailable in CI | 2, 3, 8 | Simulated providers + labeled results; local hardware sessions |
+| Real hardware unavailable in CI | 2, 3, 6, 8 | Simulated providers + labeled results; local hardware sessions |
 | Product license undecided (TD-010) | 7 | PICXY STUDIO decision after dependency audit |
+| Appearance/Settings UI not yet built (no theme/settings screen today) | 7 | Appearance + Settings pages + `ISettingsService` implementation |

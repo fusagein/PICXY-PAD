@@ -118,3 +118,18 @@ See [DEPENDENCY-AUDIT.md](DEPENDENCY-AUDIT.md).
 ## TD-013 — Elevation model ✅
 
 **Decision:** Normal UI/engine runs as standard user. Administrator elevation requested only per-operation (driver install/repair/remove), never as a permanent service.
+
+---
+
+## TD-014 — Input-report layouts & motion/touch handling (Phase 6) ✅
+
+**Decision:** Sony layouts are parsed from primary community/kernel sources, stored as **raw counts**, and labelled fixture-tested-but-not-hardware-verified:
+
+- **DualShock 4**: Bluetooth header is **+2** (Linux hid-sony: "header is 2 bytes longer"; Swift ds4mac `bluetoothOffset = 2`). Analog triggers read bytes **[8]/[9]** (ds4drv real-hardware + hid-playstation documentation) — the previous parser was off-by-one and read R2/timestamp. Gyro **13-18**, accel **19-24** (i16 LE, ViGEmBus dump confirms gyro X at 13). Touch finger 1 at **35-42**: contact byte MSB **0 = touching**, 12-bit packed x/y, pad space 1920×942.
+- **DualSense/Edge (PIDs 0x0CE6/0x0DF2)**: own branch — triggers [5]/[6], buttons [8]-[11], gyro [16]-[21], accel [22]-[27], touch [33]-[36] (4-byte finger: contact/id, x lo, x-hi|y-lo, y-hi; pad space 1920×1080). Bluetooth +1 header (report 0x31). Scales (documented on `ControllerState`): DualSense 1024 counts/(°/s), 8192 counts/g; DS4 ≈16.384 counts/(°/s) — **parsed as raw counts**, no scaling in the parser.
+- **Gyro → stick** adds yaw (Z) and pitch (X) to the right stick after mapping; **touch → mouse** emits per-tick relative deltas with tap-click (release <250 ms, travel <3% of pad → 80 ms left-click pulse); touch → right stick overrides while a finger is down.
+- **Haptics**: no verified HID output-report path exists in this build → honest NOT-IMPLEMENTED page, no test-rumble button (§40: no dead controls).
+
+**Why:** the original parser offsets were self-consistent with synthetic fixtures but disagreed with every hardware-derived source; raw counts avoid inventing scale factors we cannot verify without devices.
+
+**Alternatives considered:** parse scaled °/s directly (rejected — DS4 scale not verified); single layout for both Sony families (rejected — hid-playstation documents different bodies); ship a rumble test button anyway (rejected — would be fake).

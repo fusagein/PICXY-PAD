@@ -72,6 +72,7 @@ Physical Controller
   → Button Mapping           (physical → virtual/keyboard/mouse)
   → Macro Evaluation         (deterministic scheduler)
   → Profile Rules            (hold/toggle/threshold conditions)
+  → Motion & Touchpad        (gyro → right stick; touch → mouse/stick + tap-click)
   → Output Combination       (merge into final output state)
   → Virtual Controller Backend (PICXY.Pad.Virtual)
 ```
@@ -140,6 +141,7 @@ The backend abstraction keeps the app **permanently decoupled** from any single 
 - Measured (never fabricated): CPU, memory, processing duration, update frequency, missed cycles, reconnect events.
 - Structured logging with bounded files; serial numbers redacted in exported reports.
 - Visual refresh rate is decoupled from input processing rate.
+- `DiagnosticsRunner` (PICXY.Pad.Diagnostics): settings/profile-store loads, en↔fa resource parity, a **measured** engine micro-benchmark (µs/tick over 20k synthetic ticks), virtual-backend status, provider load, log inventory — surfaced in the Diagnostics page with JSON export.
 
 ## 10. Packaging
 
