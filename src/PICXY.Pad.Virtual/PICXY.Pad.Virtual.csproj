@@ -2,7 +2,8 @@
 
   <!-- 🕹️ Virtual controller backends (replaceable) + output routing -->
   <PropertyGroup>
-    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <!-- Pure managed (Core + BCL only) — plain TFM so plain-net test projects can reference it. -->
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>PICXY.Pad.Virtual</RootNamespace>
   </PropertyGroup>
 
