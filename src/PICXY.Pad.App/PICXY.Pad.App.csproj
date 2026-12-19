@@ -6,6 +6,7 @@
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <RootNamespace>PICXY.Pad.App</RootNamespace>
     <AssemblyName>PICXY.Pad</AssemblyName>
+    <ApplicationIcon>Assets\picxy.ico</ApplicationIcon>
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType>None</WindowsPackageType>
     <ApplicationManifest>app.manifest</ApplicationManifest>
