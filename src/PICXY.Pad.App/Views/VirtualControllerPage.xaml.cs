@@ -10,8 +10,6 @@ using PICXY.Pad.Devices;
 using PICXY.Pad.Virtual;
 using PICXY.Pad.Virtual.Backends;
 
-namespace PICXY.Pad.App.Views;
-
 /// <summary>
 /// Virtual Controller page (spec §17): backend status with honest labels,
 /// slot management, attach/detach, simulation mode (clearly marked) and the

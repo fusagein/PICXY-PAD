@@ -6,8 +6,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using PICXY.Pad.Virtual;
 
-namespace PICXY.Pad.App.Views;
-
 /// <summary>
 /// Output Routing page (spec §18): engine→virtual routing switch, feedback-loop
 /// guard and duplicate-input prevention status, live measured counters, and the
