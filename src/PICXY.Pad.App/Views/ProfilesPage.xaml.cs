@@ -252,6 +252,8 @@ public sealed partial class ProfilesPage : Page
         RightStick = source.RightStick.Clone(),
         LeftTrigger = source.LeftTrigger.Clone(),
         RightTrigger = source.RightTrigger.Clone(),
+        Motion = source.Motion.Clone(),
+        Touch = source.Touch.Clone(),
         ButtonMaps = [.. source.ButtonMaps],
         VirtualOutputType = source.VirtualOutputType,
         CreatedUtc = source.CreatedUtc,

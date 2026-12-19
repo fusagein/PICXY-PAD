@@ -27,7 +27,11 @@ public static class GamepadReportParser
 
         if (vid == SonyVendorId)
         {
-            ParseSony(report, bluetooth, state);
+            // DualSense family has its own report layout (Linux hid-playstation).
+            if (pid is 0x0CE6 or 0x0DF2)
+                ParseDualSense(report, bluetooth, state);
+            else
+                ParseSony(report, bluetooth, state);
             return true;
         }
 
@@ -39,14 +43,21 @@ public static class GamepadReportParser
     }
 
     /// <summary>
-    /// Sony DualShock 4 / DualSense family.
-    /// USB: report id 0x01, offsets as below. BT: extra leading byte → +1 shift.
-    /// Layout (USB): [0]=id [1]=LX [2]=LY [3]=RX [4]=RY [5]=hat+face
-    /// [6]=shoulders [7]=PS/touch/mute [8]=counter [9]=L2 [10]=R2
+    /// DualShock 4 input report (all DS4 PIDs).
+    /// USB: report id 0x01 at [0]. Bluetooth (0x11): 2-byte longer header → +2 shift.
+    /// Layout (USB, id at 0): [1-4] sticks · [5] hat+face · [6] shoulders ·
+    /// [7] PS/bit0 + touchpad-click/bit1 + counter in upper bits · [8] L2 · [9] R2 ·
+    /// [10-11] sensor timestamp · [12] temperature · [13-18] gyro X/Y/Z i16 LE ·
+    /// [19-24] accel X/Y/Z i16 LE · [35-39] touch finger 1 (contact byte MSB0=touching,
+    /// then packed 12-bit x/y; pad space 1920×942).
+    /// Sources: ds4drv (real hardware), Linux hid-sony/hid-playstation
+    /// ("header is 2 bytes longer" on BT), ViGEmBus issue hex dump (gyro at 13),
+    /// DsHidMini (contact = byte 35 MSB0). ⚠️ Conversion is fixture-tested;
+    /// real-hardware verification is still pending (spec §36 honesty rule).
     /// </summary>
     public static void ParseSony(ReadOnlySpan<byte> r, bool bluetooth, ControllerState state)
     {
-        int o = bluetooth ? 1 : 0; // BT shift
+        int o = bluetooth ? 2 : 0;
         if (r.Length < 11 + o) return;
 
         state.LeftStickX = ToAxis(r[1 + o]);
@@ -81,9 +92,121 @@ public static class GamepadReportParser
         if ((misc & 0x04) != 0) buttons |= Buttons.Mask(ButtonId.Mute);    // DualSense
 
         state.Buttons = buttons;
-        state.LeftTrigger = r[9 + o] / 255f;
-        state.RightTrigger = r[10 + o] / 255f;
+        state.LeftTrigger = r[8 + o] / 255f;
+        state.RightTrigger = r[9 + o] / 255f;
+
+        // Motion (raw counts; documented scales in ControllerState).
+        if (r.Length >= 25 + o)
+        {
+            state.GyroRawX = ReadI16(r, 13 + o);
+            state.GyroRawY = ReadI16(r, 15 + o);
+            state.GyroRawZ = ReadI16(r, 17 + o);
+            state.AccelRawX = ReadI16(r, 19 + o);
+            state.AccelRawY = ReadI16(r, 21 + o);
+            state.AccelRawZ = ReadI16(r, 23 + o);
+        }
+
+        // Touchpad finger 1.
+        if (r.Length >= 39 + o)
+        {
+            bool touching = (r[35 + o] & 0x80) == 0;
+            if (touching)
+            {
+                int x = ((r[37 + o] & 0x0F) << 8) | r[36 + o];
+                int y = (r[38 + o] << 4) | ((r[37 + o] & 0xF0) >> 4);
+                state.TouchPressed = true;
+                state.TouchX = Math.Clamp(x / 1920f, 0f, 1f);
+                state.TouchY = Math.Clamp(y / 942f, 0f, 1f);
+            }
+            else
+            {
+                state.TouchPressed = false;
+            }
+        }
     }
+
+    /// <summary>
+    /// DualSense / DualSense Edge input report (PIDs 0x0CE6 / 0x0DF2).
+    /// USB: id at [0]; Bluetooth (0x31): +1 header before the same body.
+    /// Layout (USB, id at 0): [1-4] sticks · [5] L2 · [6] R2 · [7] sequence ·
+    /// [8] hat+face · [9] shoulders · [10] PS/touch/mute · [11] reserved ·
+    /// [16-21] gyro X/Y/Z i16 · [22-27] accel X/Y/Z i16 · [28-31] sensor timestamp ·
+    /// [32] reserved · [33-36] touch finger 1 (4 bytes: contact/id, x lo, x-hi|y-lo, y-hi;
+    /// pad space 1920×1080).
+    /// Source: Linux drivers/hid/hid-playstation.c documentation. ⚠️ Fixture-tested;
+    /// hardware verification pending (spec §36).
+    /// </summary>
+    public static void ParseDualSense(ReadOnlySpan<byte> r, bool bluetooth, ControllerState state)
+    {
+        int o = bluetooth ? 1 : 0;
+        if (r.Length < 11 + o) return;
+
+        state.LeftStickX = ToAxis(r[1 + o]);
+        state.LeftStickY = -ToAxis(r[2 + o]);
+        state.RightStickX = ToAxis(r[3 + o]);
+        state.RightStickY = -ToAxis(r[4 + o]);
+
+        state.LeftTrigger = r[5 + o] / 255f;
+        state.RightTrigger = r[6 + o] / 255f;
+
+        ulong buttons = 0;
+        int hat = r[8 + o] & 0x0F;
+        ApplyHat(hat, ref state.DPadX, ref state.DPadY, ref buttons);
+
+        byte face = r[8 + o];
+        if ((face & 0x10) != 0) buttons |= Buttons.Mask(ButtonId.West);    // Square
+        if ((face & 0x20) != 0) buttons |= Buttons.Mask(ButtonId.South);   // Cross
+        if ((face & 0x40) != 0) buttons |= Buttons.Mask(ButtonId.East);    // Circle
+        if ((face & 0x80) != 0) buttons |= Buttons.Mask(ButtonId.North);   // Triangle
+
+        byte shoulders = r[9 + o];
+        if ((shoulders & 0x01) != 0) buttons |= Buttons.Mask(ButtonId.LeftShoulder);
+        if ((shoulders & 0x02) != 0) buttons |= Buttons.Mask(ButtonId.RightShoulder);
+        if ((shoulders & 0x04) != 0) buttons |= Buttons.Mask(ButtonId.LeftTrigger);
+        if ((shoulders & 0x08) != 0) buttons |= Buttons.Mask(ButtonId.RightTrigger);
+        if ((shoulders & 0x10) != 0) buttons |= Buttons.Mask(ButtonId.Back);   // Create
+        if ((shoulders & 0x20) != 0) buttons |= Buttons.Mask(ButtonId.Start);  // Options
+        if ((shoulders & 0x40) != 0) buttons |= Buttons.Mask(ButtonId.LeftStick);
+        if ((shoulders & 0x80) != 0) buttons |= Buttons.Mask(ButtonId.RightStick);
+
+        byte special = r[10 + o];
+        if ((special & 0x01) != 0) buttons |= Buttons.Mask(ButtonId.Guide);   // PS
+        if ((special & 0x02) != 0) buttons |= Buttons.Mask(ButtonId.Touchpad);
+        if ((special & 0x04) != 0) buttons |= Buttons.Mask(ButtonId.Mute);
+
+        state.Buttons = buttons;
+
+        if (r.Length >= 28 + o)
+        {
+            state.GyroRawX = ReadI16(r, 16 + o);
+            state.GyroRawY = ReadI16(r, 18 + o);
+            state.GyroRawZ = ReadI16(r, 20 + o);
+            state.AccelRawX = ReadI16(r, 22 + o);
+            state.AccelRawY = ReadI16(r, 24 + o);
+            state.AccelRawZ = ReadI16(r, 26 + o);
+        }
+
+        if (r.Length >= 37 + o)
+        {
+            bool touching = (r[33 + o] & 0x80) == 0;
+            if (touching)
+            {
+                int x = r[34 + o] | ((r[35 + o] & 0x0F) << 8);
+                int y = ((r[35 + o] & 0xF0) >> 4) | (r[36 + o] << 4);
+                state.TouchPressed = true;
+                state.TouchX = Math.Clamp(x / 1920f, 0f, 1f);
+                state.TouchY = Math.Clamp(y / 1080f, 0f, 1f);
+            }
+            else
+            {
+                state.TouchPressed = false;
+            }
+        }
+    }
+
+    /// <summary>Little-endian int16 at <paramref name="index"/>.</summary>
+    private static short ReadI16(ReadOnlySpan<byte> r, int index) =>
+        (short)(r[index] | (r[index + 1] << 8));
 
     /// <summary>
     /// Generic HID gamepad layout:

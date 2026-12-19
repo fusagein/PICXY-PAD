@@ -60,6 +60,41 @@ public sealed class WindowsSendOutputRouter : IOutputRouter
                 _mouse.Remove(button);
             }
         }
+
+        // Relative mouse movement (Phase 6): fractional deltas accumulate so
+        // small per-tick values are not lost.
+        ApplyMouseMove(frame);
+    }
+
+    /// <summary>Measured: relative mouse moves actually submitted (tests/diagnostics).</summary>
+    public long MoveCount { get; private set; }
+
+    private float _moveAccumX;
+    private float _moveAccumY;
+
+    private void ApplyMouseMove(OutputFrame frame)
+    {
+        _moveAccumX += frame.MouseDeltaX;
+        _moveAccumY += frame.MouseDeltaY;
+        int dx = (int)Math.Truncate(_moveAccumX);
+        int dy = (int)Math.Truncate(_moveAccumY);
+        if (dx == 0 && dy == 0) return;
+
+        _moveAccumX -= dx;
+        _moveAccumY -= dy;
+        MoveCount++;
+
+        if (!_sendInputEnabled) return;
+
+        var input = new INPUT
+        {
+            Type = 1, // INPUT_MOUSE
+            U = new InputUnion
+            {
+                Mi = new MOUSEINPUT { Dx = dx, Dy = dy, DwFlags = 0x0001 }, // MOUSEEVENTF_MOVE
+            },
+        };
+        SendInput(1, [input], Marshal.SizeOf<INPUT>());
     }
 
     public void ReleaseAll()

@@ -112,4 +112,95 @@ public class InputPipelineTests
         pipeline.Process(raw);
         Assert.Equal(0f, pipeline.Output.LeftTrigger);
     }
+
+    // ===== Phase 6: motion + touchpad =====
+
+    [Fact]
+    public void Process_GyroToRightStick_AddsYawAndPitch()
+    {
+        using var pipeline = new InputPipeline();
+        var profile = NeutralProfile();
+        profile.Motion = new MotionSettings { Mode = GyroMode.ToRightStick, Sensitivity = 1f };
+        pipeline.ApplyProfile(profile);
+
+        var raw = new ControllerState { GyroRawX = 8192, GyroRawZ = 16384 };
+        pipeline.Process(raw);
+
+        // yaw (Z) → X: 16384/32768 = 0.5 · pitch (X) → Y: 8192/32768 = 0.25
+        Assert.Equal(0.5f, pipeline.Output.RightStickX, 2);
+        Assert.Equal(0.25f, pipeline.Output.RightStickY, 2);
+    }
+
+    [Fact]
+    public void Process_GyroOffByDefault_NoStickDrift()
+    {
+        using var pipeline = new InputPipeline();
+        pipeline.ApplyProfile(NeutralProfile()); // Motion.Mode = Off
+
+        var raw = new ControllerState { GyroRawX = 16000, GyroRawZ = -16000 };
+        pipeline.Process(raw);
+
+        Assert.Equal(0f, pipeline.Output.RightStickX);
+        Assert.Equal(0f, pipeline.Output.RightStickY);
+    }
+
+    [Fact]
+    public void Process_TouchToMouse_EmitsDeltasAndTapClick()
+    {
+        using var pipeline = new InputPipeline();
+        var recorder = new RecordingRouter();
+        pipeline.SetRouter(recorder);
+
+        var profile = NeutralProfile();
+        profile.Touch = new TouchSettings { Mode = TouchMode.ToMouse, Sensitivity = 1f, TapClicks = true };
+        pipeline.ApplyProfile(profile);
+
+        // Tick 1: finger lands in the middle → no delta (prevents cursor jump).
+        pipeline.Process(new ControllerState { TouchPressed = true, TouchX = 0.5f, TouchY = 0.5f });
+        Assert.Equal(0f, recorder.LastDeltaX);
+
+        // Tick 2: finger moves right by 1% of the pad → 0.01 × 1920 ≈ 19.2 px.
+        pipeline.Process(new ControllerState { TouchPressed = true, TouchX = 0.51f, TouchY = 0.5f });
+        Assert.Equal(19.2f, recorder.LastDeltaX, 1);
+
+        // Tick 3: quick release with minimal travel → left click pulse.
+        pipeline.Process(new ControllerState { TouchPressed = false });
+        Assert.Contains("Left", recorder.LastMouseDown);
+    }
+
+    [Fact]
+    public void Process_TouchToRightStick_OverridesPosition()
+    {
+        using var pipeline = new InputPipeline();
+        var profile = NeutralProfile();
+        profile.Touch = new TouchSettings { Mode = TouchMode.ToRightStick };
+        pipeline.ApplyProfile(profile);
+
+        // Finger at top-right → full right + full up on the right stick.
+        pipeline.Process(new ControllerState { TouchPressed = true, TouchX = 1f, TouchY = 0f });
+
+        Assert.Equal(1f, pipeline.Output.RightStickX, 2);
+        Assert.Equal(1f, pipeline.Output.RightStickY, 2);
+    }
+
+    /// <summary>Captures each tick's output frame without touching the OS.</summary>
+    private sealed class RecordingRouter : IOutputRouter
+    {
+        public string Name => "Recording";
+        public float LastDeltaX;
+        public float LastDeltaY;
+        public List<string> LastMouseDown { get; } = [];
+
+        public void Apply(OutputFrame frame)
+        {
+            LastDeltaX = frame.MouseDeltaX;
+            LastDeltaY = frame.MouseDeltaY;
+            LastMouseDown.Clear();
+            LastMouseDown.AddRange(frame.MouseDown);
+        }
+
+        public void ReleaseAll() { }
+
+        public void Dispose() { }
+    }
 }

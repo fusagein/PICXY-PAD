@@ -28,6 +28,22 @@ public sealed class ControllerState
 
     public bool IsCharging;
 
+    // ===== Motion (raw sensor counts as parsed; 0 = no sensor data) =====
+    // Scales (documented, hardware verification pending — spec §36):
+    // DS4 ≈16.384 counts per °/s (±2000 °/s) and 8192 counts/g;
+    // DualSense = 1024 counts per °/s and 8192 counts/g (hid-playstation).
+    public short GyroRawX;
+    public short GyroRawY;
+    public short GyroRawZ;
+    public short AccelRawX;
+    public short AccelRawY;
+    public short AccelRawZ;
+
+    // ===== Touchpad finger 1 (normalized 0..1 over the pad) =====
+    public bool TouchPressed;
+    public float TouchX;
+    public float TouchY;
+
     /// <summary>Monotonic sequence number assigned by the provider.</summary>
     public long Sequence;
 
@@ -47,6 +63,10 @@ public sealed class ControllerState
         LeftStickX = LeftStickY = RightStickX = RightStickY = 0f;
         LeftTrigger = RightTrigger = 0f;
         DPadX = DPadY = 0f;
+        TouchPressed = false;
+        TouchX = TouchY = 0f;
+        GyroRawX = GyroRawY = GyroRawZ = 0;
+        AccelRawX = AccelRawY = AccelRawZ = 0;
         // Battery / sequence / timestamp intentionally preserved.
     }
 
@@ -65,6 +85,15 @@ public sealed class ControllerState
         IsCharging = other.IsCharging;
         Sequence = other.Sequence;
         TimestampTicks = other.TimestampTicks;
+        GyroRawX = other.GyroRawX;
+        GyroRawY = other.GyroRawY;
+        GyroRawZ = other.GyroRawZ;
+        AccelRawX = other.AccelRawX;
+        AccelRawY = other.AccelRawY;
+        AccelRawZ = other.AccelRawZ;
+        TouchPressed = other.TouchPressed;
+        TouchX = other.TouchX;
+        TouchY = other.TouchY;
     }
 
     public ControllerState Clone()

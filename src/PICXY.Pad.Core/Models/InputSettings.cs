@@ -64,3 +64,52 @@ public sealed class TriggerSettings
 
     public TriggerSettings Clone() => (TriggerSettings)MemberwiseClone();
 }
+
+/// <summary>What the gyroscope drives (Phase 6).</summary>
+public enum GyroMode
+{
+    Off = 0,
+
+    /// <summary>Gyro adds to the right stick (yaw→X, pitch→Y). Axis mapping is
+    /// fixture-verified but still pending real-hardware confirmation.</summary>
+    ToRightStick = 1,
+}
+
+/// <summary>Gyroscope settings (stored inside profiles).</summary>
+public sealed class MotionSettings
+{
+    public GyroMode Mode { get; set; } = GyroMode.Off;
+
+    /// <summary>Output multiplier for gyro→stick (0.1..4).</summary>
+    public float Sensitivity { get; set; } = 1f;
+
+    public bool InvertY { get; set; }
+
+    public MotionSettings Clone() => (MotionSettings)MemberwiseClone();
+}
+
+/// <summary>What the touchpad drives (Phase 6).</summary>
+public enum TouchMode
+{
+    Off = 0,
+
+    /// <summary>Finger movement → relative mouse cursor movement; tap → left click.</summary>
+    ToMouse = 1,
+
+    /// <summary>Finger position → right stick deflection.</summary>
+    ToRightStick = 2,
+}
+
+/// <summary>Touchpad settings (stored inside profiles).</summary>
+public sealed class TouchSettings
+{
+    public TouchMode Mode { get; set; } = TouchMode.Off;
+
+    /// <summary>Output multiplier (0.1..4).</summary>
+    public float Sensitivity { get; set; } = 1f;
+
+    /// <summary>Quick taps (&lt;250 ms, minimal travel) emit a left click in ToMouse mode.</summary>
+    public bool TapClicks { get; set; } = true;
+
+    public TouchSettings Clone() => (TouchSettings)MemberwiseClone();
+}

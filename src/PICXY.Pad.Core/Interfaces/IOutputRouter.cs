@@ -16,11 +16,19 @@ public sealed class OutputFrame
     /// <summary>Mouse buttons that must currently be held ("Left" | "Right" | "Middle").</summary>
     public readonly HashSet<string> MouseDown = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Relative mouse movement for this tick (pixels; may be fractional).</summary>
+    public float MouseDeltaX;
+
+    /// <summary>Relative mouse movement for this tick (pixels; may be fractional).</summary>
+    public float MouseDeltaY;
+
     public void Reset()
     {
         VirtualButtons = 0;
         KeysDown.Clear();
         MouseDown.Clear();
+        MouseDeltaX = 0;
+        MouseDeltaY = 0;
     }
 }
 

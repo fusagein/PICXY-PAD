@@ -133,8 +133,8 @@ public class GamepadReportParserTests
     public void SonyUsb_TriggerAnalogs_Scaled()
     {
         var r = new byte[64];
-        r[9] = 255;
-        r[10] = 128;
+        r[8] = 255;  // L2 at byte 8 (ds4drv + hid-playstation documentation)
+        r[9] = 128;  // R2 at byte 9
         var s = NewState();
 
         GamepadReportParser.ParseSony(r, bluetooth: false, s);
@@ -160,15 +160,120 @@ public class GamepadReportParserTests
     {
         var r = new byte[78];
         r[0] = 0x11;
-        r[1] = 0x80;            // BT filler byte
-        r[2] = 255;             // LX at offset 2 when BT
-        r[6] = 0x08 | 0x20;     // hat released + Cross share offset 6 in BT
+        r[1] = 0x80;            // BT filler byte (header is 2 bytes longer → +2)
+        r[3] = 255;             // LX at offset 3 when BT
+        r[7] = 0x08 | 0x20;     // hat released + Cross at offset 7 in BT
+        r[10] = 255;            // L2 at offset 10 in BT (8 + 2)
         var s = NewState();
 
         GamepadReportParser.ParseSony(r, bluetooth: true, s);
 
         Assert.Equal(1f, s.LeftStickX, 2);
         Assert.True(s.IsPressed(ButtonId.South));
+        Assert.Equal(1f, s.LeftTrigger, 2);
+    }
+
+    // ===== Motion + touch (Phase 6) =====
+
+    [Fact]
+    public void SonyUsb_GyroAccel_RawCounts()
+    {
+        var r = new byte[64];
+        r[13] = 0x00; r[14] = 0x80; // gyro X = -32768 (i16 LE)
+        r[19] = 0x00; r[20] = 0x10; // accel X = 4096
+        var s = NewState();
+
+        GamepadReportParser.ParseSony(r, bluetooth: false, s);
+
+        Assert.Equal(-32768, s.GyroRawX);
+        Assert.Equal(4096, s.AccelRawX);
+    }
+
+    [Fact]
+    public void SonyUsb_TouchFinger_ParsesPackedCoordinates()
+    {
+        var r = new byte[64];
+        r[35] = 0x00; // contact: MSB 0 = touching
+        r[36] = 0xE8; // x low byte → x = (3 << 8) | 0xE8 = 1000
+        r[37] = 0x43; // x high nibble 3, y low nibble 4
+        r[38] = 31;   // y high byte → y = (31 << 4) | 4 = 500
+        var s = NewState();
+
+        GamepadReportParser.ParseSony(r, bluetooth: false, s);
+
+        Assert.True(s.TouchPressed);
+        Assert.Equal(1000 / 1920f, s.TouchX, 3);
+        Assert.Equal(500 / 942f, s.TouchY, 3);
+    }
+
+    [Fact]
+    public void SonyUsb_TouchInactiveFlag_ClearsPressed()
+    {
+        var r = new byte[64];
+        r[35] = 0x80; // MSB 1 = not touching
+        var s = NewState();
+        s.TouchPressed = true; // previous tick had a finger down
+
+        GamepadReportParser.ParseSony(r, bluetooth: false, s);
+
+        Assert.False(s.TouchPressed);
+    }
+
+    // ===== DualSense (Phase 6) =====
+
+    [Fact]
+    public void DualSenseUsb_SticksButtonsTriggers_Map()
+    {
+        var r = new byte[64];
+        r[0] = 0x01;
+        r[1] = 128; r[2] = 128; r[3] = 128; r[4] = 128;
+        r[5] = 255;             // L2 analog at byte 5
+        r[6] = 128;             // R2 analog at byte 6
+        r[8] = 0x08 | 0x20;     // hat released + Cross
+        r[9] = 0x01 | 0x10;     // L1 + Create
+        r[10] = 0x01;           // PS
+        var s = NewState();
+
+        GamepadReportParser.ParseDualSense(r, bluetooth: false, s);
+
+        Assert.Equal(1f, s.LeftTrigger, 2);
+        Assert.Equal(128 / 255f, s.RightTrigger, 2);
+        Assert.True(s.IsPressed(ButtonId.South));
+        Assert.True(s.IsPressed(ButtonId.LeftShoulder));
+        Assert.True(s.IsPressed(ButtonId.Back));
+        Assert.True(s.IsPressed(ButtonId.Guide));
+    }
+
+    [Fact]
+    public void DualSenseUsb_GyroAndTouch_Parse()
+    {
+        var r = new byte[64];
+        r[16] = 0x10; r[17] = 0x00; // gyro X = 4096
+        r[33] = 0x00;               // touching
+        r[34] = 0x00; r[35] = 0x00; r[36] = 0x00; // x=0, y=0
+        var s = NewState();
+
+        GamepadReportParser.ParseDualSense(r, bluetooth: false, s);
+
+        Assert.Equal(4096, s.GyroRawX);
+        Assert.True(s.TouchPressed);
+        Assert.Equal(0f, s.TouchX, 3);
+        Assert.Equal(0f, s.TouchY, 3);
+    }
+
+    [Fact]
+    public void TryParse_DualSensePid_RoutesToDualSenseLayout()
+    {
+        var r = new byte[64];
+        r[5] = 0x00;          // DS4 would read hat from here (0 = dpad up)
+        r[8] = 0x08 | 0x20;   // DualSense: hat released + Cross at byte 8
+        var s = NewState();
+
+        bool ok = GamepadReportParser.TryParse(r, 0x054C, 0x0CE6, false, s);
+
+        Assert.True(ok);
+        Assert.True(s.IsPressed(ButtonId.South));
+        Assert.False(s.IsPressed(ButtonId.DPadUp));
     }
 
     // ===== Generic HID =====

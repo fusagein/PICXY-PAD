@@ -25,6 +25,21 @@ public sealed class InputPipeline : IInputProcessor
     private readonly object _profileGate = new();
 
     private StickSettings _leftStick = new();
+
+    // Phase 6: motion + touchpad (references are swapped under _profileGate).
+    private MotionSettings _motion = new();
+    private TouchSettings _touch = new();
+
+    // Touch gesture tracking (worker thread only).
+    private bool _prevTouching;
+    private float _prevTouchX;
+    private float _prevTouchY;
+    private float _startTouchX;
+    private float _startTouchY;
+    private long _touchDownAtMs;
+    private float _touchTravelX;
+    private float _touchTravelY;
+    private long _clickUntilMs;
     private StickSettings _rightStick = new();
     private TriggerSettings _leftTrigger = new();
     private TriggerSettings _rightTrigger = new();
@@ -79,6 +94,11 @@ public sealed class InputPipeline : IInputProcessor
     {
         lock (_profileGate)
         {
+            _motion = profile.Motion;
+            _touch = profile.Touch;
+            // Prevent a stale touch gesture from carrying into the new profile.
+            _prevTouching = false;
+            _clickUntilMs = 0;
             _leftStick = profile.LeftStick;
             _rightStick = profile.RightStick;
             _leftTrigger = profile.LeftTrigger;
@@ -123,6 +143,10 @@ public sealed class InputPipeline : IInputProcessor
                 _working.Buttons |= overlay;
                 _frame.VirtualButtons |= overlay;
             }
+
+            // Motion + touchpad (Phase 6): may adjust the right stick and add
+            // mouse deltas/clicks to this tick's output frame.
+            ApplyMotionAndTouch(_frame, Environment.TickCount64);
 
             // Publish output for UI readers.
             Output.CopyFrom(_working);
@@ -173,8 +197,90 @@ public sealed class InputPipeline : IInputProcessor
             _frame.Reset();
             _router?.Apply(_frame);   // sends key/button ups for anything held
             _router?.ReleaseAll();
+
+            // Clear touch gesture tracking so a stale click pulse can't fire later.
+            _prevTouching = false;
+            _clickUntilMs = 0;
+            _touchDownAtMs = 0;
+            _touchTravelX = _touchTravelY = 0f;
         }
     }
 
     public void Dispose() => ReleaseAll();
+
+    /// <summary>
+    /// Phase 6: gyroscope → right stick and touchpad → mouse / right stick.
+    /// Axis choices and tap thresholds are fixture-verified; real-hardware
+    /// confirmation is still pending (spec §36 honesty rule).
+    /// </summary>
+    private void ApplyMotionAndTouch(OutputFrame frame, long nowMs)
+    {
+        // ===== Gyro → right stick (yaw → X, pitch → Y) =====
+        if (_motion.Mode == GyroMode.ToRightStick &&
+            (_working.GyroRawX != 0 || _working.GyroRawZ != 0))
+        {
+            float yaw = Math.Clamp(_working.GyroRawZ / 32768f * _motion.Sensitivity, -1f, 1f);
+            float pitch = Math.Clamp(_working.GyroRawX / 32768f * _motion.Sensitivity, -1f, 1f);
+            if (_motion.InvertY) pitch = -pitch;
+            _working.RightStickX = Math.Clamp(_working.RightStickX + yaw, -1f, 1f);
+            _working.RightStickY = Math.Clamp(_working.RightStickY + pitch, -1f, 1f);
+        }
+
+        // ===== Touchpad =====
+        if (_touch.Mode == TouchMode.Off)
+        {
+            _prevTouching = false;
+            _clickUntilMs = 0;
+            return;
+        }
+
+        bool touching = _working.TouchPressed;
+
+        if (touching && !_prevTouching)
+        {
+            // Touch began: no delta yet (prevents a cursor jump), start tap tracking.
+            _startTouchX = _working.TouchX;
+            _startTouchY = _working.TouchY;
+            _touchDownAtMs = nowMs;
+            _touchTravelX = _touchTravelY = 0f;
+        }
+        else if (touching && _prevTouching)
+        {
+            float dx = (_working.TouchX - _prevTouchX) * 1920f * _touch.Sensitivity;
+            float dy = (_working.TouchY - _prevTouchY) * 1080f * _touch.Sensitivity;
+            if (_touch.Mode == TouchMode.ToMouse)
+            {
+                frame.MouseDeltaX += dx;
+                frame.MouseDeltaY += dy;
+            }
+            _touchTravelX = Math.Max(_touchTravelX, Math.Abs(_working.TouchX - _startTouchX));
+            _touchTravelY = Math.Max(_touchTravelY, Math.Abs(_working.TouchY - _startTouchY));
+        }
+        else if (!touching && _prevTouching)
+        {
+            // Touch ended: quick tap with minimal travel → left click pulse.
+            if (_touch.Mode == TouchMode.ToMouse &&
+                _touch.TapClicks &&
+                nowMs - _touchDownAtMs <= 250 &&
+                Math.Max(_touchTravelX, _touchTravelY) <= 0.03f)
+            {
+                _clickUntilMs = nowMs + 80;
+            }
+        }
+
+        // Held click pulse (router sees MouseDown → sends down, next tick releases).
+        if (_touch.Mode == TouchMode.ToMouse && nowMs < _clickUntilMs)
+            frame.MouseDown.Add("Left");
+
+        // Finger position → right stick deflection (overrides while touching).
+        if (_touch.Mode == TouchMode.ToRightStick && touching)
+        {
+            _working.RightStickX = Math.Clamp((_working.TouchX * 2f - 1f) * _touch.Sensitivity, -1f, 1f);
+            _working.RightStickY = Math.Clamp((0.5f - _working.TouchY) * 2f * _touch.Sensitivity, -1f, 1f);
+        }
+
+        _prevTouchX = _working.TouchX;
+        _prevTouchY = _working.TouchY;
+        _prevTouching = touching;
+    }
 }

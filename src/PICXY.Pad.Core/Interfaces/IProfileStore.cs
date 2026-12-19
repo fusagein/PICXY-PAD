@@ -17,6 +17,12 @@ public sealed class ProfileDocument
     public TriggerSettings LeftTrigger { get; set; } = new();
     public TriggerSettings RightTrigger { get; set; } = new();
 
+    /// <summary>Phase 6: gyroscope behaviour.</summary>
+    public MotionSettings Motion { get; set; } = new();
+
+    /// <summary>Phase 6: touchpad behaviour.</summary>
+    public TouchSettings Touch { get; set; } = new();
+
     public List<ButtonMappingRule> ButtonMaps { get; set; } = [];
 
     /// <summary>Virtual output type requested by this profile (null = backend default).</summary>

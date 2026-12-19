@@ -32,6 +32,15 @@ public static class ProfileValidator
         ValidateTrigger(profile.LeftTrigger, "LeftTrigger", errors);
         ValidateTrigger(profile.RightTrigger, "RightTrigger", errors);
 
+        if (profile.Motion.Sensitivity is <= 0f or > 4f)
+            errors.Add("Motion.Sensitivity must be within (0, 4].");
+        if (!Enum.IsDefined(profile.Motion.Mode))
+            errors.Add($"Motion.Mode '{profile.Motion.Mode}' is not a known value.");
+        if (profile.Touch.Sensitivity is <= 0f or > 4f)
+            errors.Add("Touch.Sensitivity must be within (0, 4].");
+        if (!Enum.IsDefined(profile.Touch.Mode))
+            errors.Add($"Touch.Mode '{profile.Touch.Mode}' is not a known value.");
+
         // Duplicate source buttons are a real conflict.
         var duplicateSources = profile.ButtonMaps
             .Where(r => r.Enabled)
