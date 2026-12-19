@@ -10,8 +10,6 @@ using PICXY.Pad.Core.Models;
 using PICXY.Pad.Games;
 using PICXY.Pad.Games.Detection;
 
-namespace PICXY.Pad.App.Views;
-
 /// <summary>
 /// Game Library page (spec §14): entries with process-based detection and
 /// automatic profile switching. Detection never injects or reads game memory

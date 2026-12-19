@@ -8,8 +8,6 @@ using PICXY.Pad.Core.Exceptions;
 using PICXY.Pad.Core.Interfaces;
 using PICXY.Pad.Core.Models;
 
-namespace PICXY.Pad.App.Views;
-
 /// <summary>
 /// Macros page (spec §13): editor for deterministic macros (delay + press /
 /// release steps) with play/stop against the live session and guaranteed

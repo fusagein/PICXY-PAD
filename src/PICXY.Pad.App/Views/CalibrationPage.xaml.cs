@@ -8,8 +8,6 @@ using PICXY.Pad.Core.Interfaces;
 using PICXY.Pad.Core.Models;
 using PICXY.Pad.Engine;
 
-namespace PICXY.Pad.App.Views;
-
 /// <summary>
 /// Calibration page (spec §12): captures real RAW stick rest samples from the
 /// live session, computes center/drift/recommended deadzone, saves per device,
