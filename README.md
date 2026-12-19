@@ -99,10 +99,8 @@ CI runs on the **Heavy Runner** (GitHub Actions, `windows-latest`, .NET 10 LTS) 
 | 0 | Research & Architecture | ✅ Complete |
 | 1 | Foundation | ✅ Complete (CI green) |
 | 2 | Device Management | ✅ Complete (CI green) |
-| 3 | Processing Engine | ✅ Complete (CI green: build + 123 tests passing) |
-| 4 | Profiles & Mapping | 🟡 Next |
-| 3 | Processing Engine | ⚪ Not started |
-| 4 | Profiles & Mapping | ⚪ Not started |
+| 3 | Processing Engine | ✅ Complete (CI green) |
+| 4 | Profiles & Mapping | ✅ Complete (CI green: build + 152 tests passing) |
 | 5 | Virtual Controller | ⚪ Not started |
 | 6 | Advanced Features | ⚪ Not started |
 | 7 | Drivers & Offline Deployment | ⚪ Not started |

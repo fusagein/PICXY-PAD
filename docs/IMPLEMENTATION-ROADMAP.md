@@ -1,6 +1,6 @@
 # 🗺️ PICXY PAD — Implementation Roadmap
 
-**Status:** Phases 0–3 complete · **Last updated:** 2026-12-19
+**Status:** Phases 0–4 complete · **Last updated:** 2026-12-19
 Rule: *Incremental delivery. Compile and test continuously. No giant untested dumps.*
 
 ---
@@ -51,14 +51,14 @@ Rule: *Incremental delivery. Compile and test continuously. No giant untested du
 - [x] Engine diagnostics: last/avg/max duration, measured frequency, missed cycles, hot profile swap
 - [x] Engine test suite (unit + simulated providers — 64 engine tests)
 
-## Phase 4 — Profiles & Mapping ⚪
+## Phase 4 — Profiles & Mapping ✅ Complete (CI green, 152 tests)
 
-- [ ] Mapping Studio (buttons, sticks, triggers, response-curve editor)
-- [ ] Profile CRUD + versioned JSON persistence + atomic saves
-- [ ] Import/export/backup/validation/migration
-- [ ] Calibration & drift diagnostics
-- [ ] Macro editor + deterministic scheduler + Stop/Release All
-- [ ] Game Library + automatic profile switching (process-based)
+- [x] Mapping Studio (rule editor: virtual/keyboard/mouse/macro targets, conflict explanations, response-curve editor driven by the real `AxisProcessor` math)
+- [x] Profile CRUD + versioned JSON persistence + atomic saves (UI: create/rename/duplicate/delete/activate/default)
+- [x] Import/export/backup/validation/migration (file pickers, validation surfaced per profile, re-key on id collision)
+- [x] Calibration & drift diagnostics (real RAW rest samples, center/peak/RMS, recommended deadzone, per-device store, apply-to-profile)
+- [x] Macro editor + deterministic scheduler + Stop/Release All (one macro at a time, exact delays, overlay through pipeline, rising-edge macro mapping targets)
+- [x] Game Library + automatic profile switching (process-based; display-name events; revert-to-default on exit)
 
 ## Phase 5 — Virtual Controller ⚪
 
