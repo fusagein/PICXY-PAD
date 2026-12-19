@@ -108,7 +108,8 @@ public class GameSwitchingTests : IDisposable
         await detection.ScanAsync();
         WaitUntil(() => resolver.ActiveProfile?.Id == "game-p");
         Assert.Equal("game", resolver.Reason);
-        Assert.Equal(processName, detection.ActiveGame);
+        // ActiveGame reports the library's display name, not the raw process name.
+        Assert.Equal("Test Game", detection.ActiveGame);
 
         // "Close the game": remove the entry → no watched process → revert.
         await library.DeleteAsync(entry.Id);
