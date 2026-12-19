@@ -17,6 +17,9 @@ public sealed partial class MainWindow : Window
     public static MainWindow? Instance { get; private set; }
 
     private readonly LocalizationService _localization;
+    private readonly ISettingsService _settings;
+    private readonly TrayIcon _tray;
+    private bool _forceExit;
 
     public MainWindow()
     {
@@ -25,15 +28,55 @@ public sealed partial class MainWindow : Window
 
         _localization = App.Services.GetRequiredService<LocalizationService>();
         // Phase 7: honour the persisted language (App loaded settings first).
-        var settings = App.Services.GetRequiredService<ISettingsService>();
-        _localization.Initialize(settings.Current.Language);
+        _settings = App.Services.GetRequiredService<ISettingsService>();
+        _localization.Initialize(_settings.Current.Language);
         _localization.LanguageChanged += (_, _) => ApplyLocalizedTitles();
         ((FrameworkElement)Content).FlowDirection = _localization.IsRightToLeft
             ? FlowDirection.RightToLeft
             : FlowDirection.LeftToRight;
 
+        // Phase 8: tray lifecycle (spec §31) — honour MinimizeToTray /
+        // CloseToTray from settings, read live at each event.
+        _tray = new TrayIcon(
+            onOpen: () => DispatcherQueue.TryEnqueue(ShowFromTray),
+            onExit: () => DispatcherQueue.TryEnqueue(() =>
+            {
+                _forceExit = true;
+                Close();
+            }));
+        AppWindow.Closing += (_, e) =>
+        {
+            if (_forceExit) return;
+            if (_settings.Current.CloseToTray)
+            {
+                e.Cancel = true;
+                AppWindow.Hide();
+            }
+        };
+        AppWindow.Changed += (_, _) =>
+        {
+            if (_forceExit) return;
+            if (_settings.Current.MinimizeToTray &&
+                AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter &&
+                presenter.State == Microsoft.UI.Windowing.OverlappedPresenterState.Minimized)
+            {
+                AppWindow.Hide();
+            }
+        };
+
         NavView.ItemInvoked += NavView_ItemInvoked;
         ContentFrame.Navigate(typeof(DashboardPage));
+    }
+
+    private void ShowFromTray()
+    {
+        AppWindow.Show();
+        if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter &&
+            presenter.State == Microsoft.UI.Windowing.OverlappedPresenterState.Minimized)
+        {
+            presenter.Restore();
+        }
+        Activate();
     }
 
     private void NavView_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)

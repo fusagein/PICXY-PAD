@@ -34,6 +34,8 @@ public sealed partial class SettingsPage : Page
         LanguageCombo.Items.Add("English");
         LanguageCombo.Items.Add("فارسی");
         LanguageCombo.SelectedIndex = _settings.Current.Language == "fa" ? 1 : 0;
+        MinimizeTrayToggle.IsOn = _settings.Current.MinimizeToTray;
+        CloseTrayToggle.IsOn = _settings.Current.CloseToTray;
         _loading = false;
 
         StartupToggle.IsOn = IsStartupRegistered();
@@ -106,6 +108,20 @@ public sealed partial class SettingsPage : Page
         {
             return false;
         }
+    }
+
+    private void MinimizeTray_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _ = PersistAsync(s => s.MinimizeToTray = MinimizeTrayToggle.IsOn,
+            MinimizeTrayToggle.IsOn ? "Minimize-to-tray on." : "Minimize-to-tray off.");
+    }
+
+    private void CloseTray_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _ = PersistAsync(s => s.CloseToTray = CloseTrayToggle.IsOn,
+            CloseTrayToggle.IsOn ? "Close button now hides to the tray." : "Close button now exits.");
     }
 
     private void OpenData_Click(object sender, RoutedEventArgs e) => OpenFolder(AppPaths.DataDirectory);

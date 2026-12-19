@@ -19,10 +19,19 @@ public sealed class LocalizationService
     public void Initialize(string language)
     {
         CurrentLanguage = language == "fa" ? "fa" : "en";
-        // Resource qualifiers select Strings/en-us or Strings/fa-ir automatically.
-        Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride =
-            CurrentLanguage == "fa" ? "fa-IR" : "en-US";
-        _loader = new ResourceLoader();
+        try
+        {
+            // Resource qualifiers select Strings/en-us or Strings/fa-ir automatically.
+            Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride =
+                CurrentLanguage == "fa" ? "fa-IR" : "en-US";
+            _loader = new ResourceLoader();
+        }
+        catch (Exception)
+        {
+            // Resource system unavailable (e.g. bare test host) — GetString
+            // already falls back to the key, language flags still work.
+            _loader = null;
+        }
     }
 
     public string GetString(string key)

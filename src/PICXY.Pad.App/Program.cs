@@ -16,6 +16,11 @@ using PICXY.Pad.Profiles.Storage;
 /// </summary>
 public static class Program
 {
+    private const string InstanceMutexName = @"Local\PICXY_PAD_SingleInstance";
+    private const string ActivateEventName = @"Local\PICXY_PAD_Activate";
+
+    private static Mutex? _instanceMutex;
+
     [STAThread]
     public static void Main(string[] args)
     {
@@ -25,8 +30,59 @@ public static class Program
             return;
         }
 
+        // Single instance (spec §31): a second launch signals the first one
+        // to show its window instead of opening a competing session.
+        _instanceMutex = new Mutex(true, InstanceMutexName, out bool isFirstInstance);
+        if (!isFirstInstance)
+        {
+            try
+            {
+                using var signal = EventWaitHandle.OpenExisting(ActivateEventName);
+                signal.Set();
+            }
+            catch (WaitHandleCannotBeOpenedException)
+            {
+                // First instance is mid-shutdown; just exit quietly.
+            }
+            _instanceMutex.Dispose();
+            _instanceMutex = null;
+            return;
+        }
+
+        using var activateEvent = new EventWaitHandle(
+            false, EventResetMode.AutoSignal, ActivateEventName);
+        ThreadPool.RegisterWaitForSingleObject(
+            activateEvent,
+            static (_, _) => MainWindow.Instance?.DispatcherQueue.TryEnqueue(ActivateMainWindow),
+            null,
+            Timeout.Infinite,
+            executeOnlyOnce: false);
+
         Application.Start(_ => new App());
+
+        _instanceMutex.Dispose();
+        _instanceMutex = null;
     }
+
+    private static void ActivateMainWindow()
+    {
+        var window = MainWindow.Instance;
+        if (window is null) return;
+
+        window.AppWindow.Show();
+        if (window.AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter &&
+            presenter.State == Microsoft.UI.Windowing.OverlappedPresenterState.Minimized)
+        {
+            presenter.Restore();
+        }
+        window.Activate();
+
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
+        SetForegroundWindow(hwnd);
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
 
     private static int RunSelfTest()
     {

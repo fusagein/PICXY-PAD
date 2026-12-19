@@ -183,6 +183,34 @@ public class InputPipelineTests
         Assert.Equal(1f, pipeline.Output.RightStickY, 2);
     }
 
+    [Fact]
+    public void Process_PerformanceBudget_AverageTickUnder500Microseconds()
+    {
+        // CI-visible performance profiling (Phase 8): the hot path must stay
+        // far below one 4 ms input tick even on shared runners.
+        using var pipeline = new InputPipeline();
+        pipeline.ApplyProfile(new ProfileDocument { Id = "perf", Name = "perf" });
+
+        var raw = new ControllerState { LeftStickX = 0.3f, LeftStickY = -0.2f };
+        raw.Buttons = Buttons.Mask(ButtonId.South);
+
+        for (int i = 0; i < 5_000; i++)
+            pipeline.Process(raw); // warmup (JIT + first-touch pages)
+
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        const int n = 20_000;
+        for (int i = 0; i < n; i++)
+        {
+            raw.LeftStickX = (i % 255) / 255f;
+            raw.Buttons = (i & 1) == 0 ? Buttons.Mask(ButtonId.South) : Buttons.Mask(ButtonId.East);
+            pipeline.Process(raw);
+        }
+        sw.Stop();
+
+        double avgUs = sw.Elapsed.TotalMilliseconds * 1000.0 / n;
+        Assert.True(avgUs < 500, $"average {avgUs:F2} µs/tick exceeds the 500 µs budget");
+    }
+
     /// <summary>Captures each tick's output frame without touching the OS.</summary>
     private sealed class RecordingRouter : IOutputRouter
     {

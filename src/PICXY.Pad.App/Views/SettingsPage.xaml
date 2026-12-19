@@ -46,6 +46,20 @@
                 </Border>
 
                 <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Tray (spec §31)" Style="{StaticResource CardTitleStyle}" />
+                        <ToggleSwitch x:Name="MinimizeTrayToggle" Header="Minimize hides the window to the tray"
+                                      Toggled="MinimizeTray_Toggled" />
+                        <ToggleSwitch x:Name="CloseTrayToggle"
+                                      Header="Close button hides to the tray (use tray → Exit to really quit)"
+                                      Toggled="CloseTray_Toggled" />
+                        <TextBlock
+                            Text="The tray menu offers Open and Exit. Exit always performs a real shutdown with release-all input."
+                            Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16">
                     <StackPanel Spacing="8">
                         <TextBlock Text="Storage" Style="{StaticResource CardTitleStyle}" />
                         <TextBlock x:Name="StorageText" Text=""
