@@ -51,7 +51,7 @@ public sealed class InputSession : IDisposable, IAsyncDisposable, IMacroSink
             var pipeline = new InputPipeline();
             pipeline.SetRouter(_router);
             pipeline.ApplyProfile(profile ?? NeutralProfile());
-            pipeline.MacroTrigger += OnMacroTrigger;
+            pipeline.MacroTrigger += id => MacroTriggerRequested?.Invoke(this, id);
 
             var scheduler = new InputScheduler(pipeline, source);
 
@@ -72,9 +72,6 @@ public sealed class InputSession : IDisposable, IAsyncDisposable, IMacroSink
         Id = "runtime-neutral",
         Name = "Neutral",
     };
-
-    private void OnMacroTrigger(object? sender, string macroId) =>
-        MacroTriggerRequested?.Invoke(this, macroId);
 
     /// <summary>IMacroSink: macro overlay mask (0 = no macro buttons held).</summary>
     public void SetMacroOverlay(ulong mask)
