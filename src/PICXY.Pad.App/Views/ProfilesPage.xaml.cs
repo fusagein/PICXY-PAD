@@ -271,7 +271,7 @@ public sealed partial class ProfilesPage : Page
         ShowStatus($"Exported '{profile.Name}' → {file.Name}");
     }
 
-    private async Task Import_Click(object sender, RoutedEventArgs e)
+    private async void Import_Click(object sender, RoutedEventArgs e)
     {
         var picker = new Windows.Storage.Pickers.FileOpenPicker();
         var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(MainWindow.Instance!);
