@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using PICXY.Pad.Core.Interfaces;
 using PICXY.Pad.Core.Models;
+using PICXY.Pad.Engine;
 
 /// <summary>
 /// Motion &amp; gyroscope page (spec §20 / Phase 6): live raw sensor readout

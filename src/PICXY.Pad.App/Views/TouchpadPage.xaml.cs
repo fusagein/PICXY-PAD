@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using PICXY.Pad.Core.Interfaces;
+using PICXY.Pad.Engine;
 
 /// <summary>
 /// Touchpad page (spec §21 / Phase 6): live finger readout with a visual pad
