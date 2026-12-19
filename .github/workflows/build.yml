@@ -92,7 +92,10 @@ jobs:
           Expand-Archive dist/PICXY-PAD-Portable-x64.zip -DestinationPath $testDir
           $exe = Get-ChildItem $testDir -Recurse -Filter PICXY.Pad.exe | Select-Object -First 1
           if (-not $exe) { throw "PICXY.Pad.exe not found in portable zip" }
+          $log = Join-Path $exe.DirectoryName "selftest.log"
           $p = Start-Process $exe.FullName -ArgumentList "--self-test" -PassThru -Wait
+          if (Test-Path $log) { Write-Host "--- selftest.log ---"; Get-Content $log | Write-Host }
+          else { Write-Host "!! selftest.log missing — process died before self-test entry" }
           if ($p.ExitCode -ne 0) { throw "self-test failed with exit code $($p.ExitCode)" }
           Write-Host "✅ self-test passed (exit 0) on extracted portable payload"
 
