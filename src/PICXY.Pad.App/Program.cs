@@ -50,7 +50,7 @@ public static class Program
         }
 
         using var activateEvent = new EventWaitHandle(
-            false, EventResetMode.AutoSignal, ActivateEventName);
+            false, EventResetMode.AutoReset, ActivateEventName);
         ThreadPool.RegisterWaitForSingleObject(
             activateEvent,
             static (_, _) => MainWindow.Instance?.DispatcherQueue.TryEnqueue(ActivateMainWindow),
