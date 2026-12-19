@@ -36,6 +36,12 @@ public sealed class InputPipeline : IInputProcessor
     private double _lastDurationUs;
     private double _durationSumUs;
     private double _maxDurationUs;
+    private long _macroOverlay;
+
+    public InputPipeline() => _mapping.MacroTrigger += id => MacroTrigger?.Invoke(id);
+
+    /// <summary>Raised when a mapping rule with a Macro target fires (rising edge).</summary>
+    public event Action<string>? MacroTrigger;
 
     /// <summary>Latest processed output state (buttons post-mapping, axes post-processing).</summary>
     public ControllerState Output { get; } = new();
@@ -55,6 +61,13 @@ public sealed class InputPipeline : IInputProcessor
 
     /// <summary>Attach the output router (keyboard/mouse/virtual). Null = disabled.</summary>
     public void SetRouter(IOutputRouter? router) => _router = router;
+
+    /// <summary>
+    /// Macro button overlay: OR-ed into the virtual mask every tick.
+    /// Written by the macro scheduler (any thread), read in <see cref="Process"/>.
+    /// </summary>
+    public void SetMacroOverlay(ulong mask) =>
+        Interlocked.Exchange(ref _macroOverlay, (long)mask);
 
     public void ApplyProfile(ProfileDocument profile)
     {
@@ -97,6 +110,14 @@ public sealed class InputPipeline : IInputProcessor
             _frame.Reset();
             _working.Buttons = _mapping.Map(_working.Buttons, _frame);
 
+            // Macro overlay (scheduler-owned) joins the output mask.
+            ulong overlay = (ulong)Interlocked.Read(ref _macroOverlay);
+            if (overlay != 0)
+            {
+                _working.Buttons |= overlay;
+                _frame.VirtualButtons |= overlay;
+            }
+
             // Publish output for UI readers.
             Output.CopyFrom(_working);
 
@@ -134,6 +155,7 @@ public sealed class InputPipeline : IInputProcessor
     {
         lock (_profileGate)
         {
+            SetMacroOverlay(0);
             _working.ReleaseAll();
             Output.ReleaseAll();
             Raw.ReleaseAll();

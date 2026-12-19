@@ -24,7 +24,8 @@ public sealed class ProcessGameDetectionService : IGameDetectionService
     public void Watch(string processName, string? displayName = null, string? profileId = null)
     {
         var key = Path.GetFileNameWithoutExtension(processName);
-        if (!_watchedProcessNames.Add(key)) return;
+        _watchedProcessNames.Add(key);
+        // Re-registering updates the profile assignment (library edits are live).
         _registrations[key] = (displayName ?? key, profileId);
     }
 

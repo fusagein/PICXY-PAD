@@ -54,6 +54,11 @@ public sealed class JsonProfileStore : IProfileStore
             {
                 // Corrupt file: skip it (backup remains on disk); do not crash.
             }
+            catch (ProfileValidationException)
+            {
+                // Parses but fails validation: treat as missing so one bad file
+                // can never take down the whole profile list.
+            }
         }
         return result;
     }

@@ -202,7 +202,9 @@ public sealed partial class ControllersPage : Page
             return;
         }
 
-        _session.Start(source, profile: null, frequencyHz: 250);
+        // Phase 4: start under the resolver's active profile (hot-swappable).
+        var resolver = App.Services.GetRequiredService<IProfileResolver>();
+        _session.Start(source, profile: resolver.ActiveProfile, frequencyHz: 250);
         RebuildList();
     }
 

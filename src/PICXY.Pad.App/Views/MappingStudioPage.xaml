@@ -1,0 +1,54 @@
+<Page
+    x:Class="PICXY.Pad.App.Views.MappingStudioPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource PageBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header: title + profile selector + save -->
+        <Grid Grid.Row="0" Padding="24,20,24,12">
+            <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                <TextBlock Text="Mapping Studio" Style="{StaticResource TitleTextStyle}" />
+                <ComboBox x:Name="ProfileCombo" MinWidth="220" VerticalAlignment="Center"
+                          SelectionChanged="ProfileCombo_SelectionChanged" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Content="Save" Style="{StaticResource AccentButtonStyle}"
+                        Click="Save_Click" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Status -->
+        <Border Grid.Row="1" x:Name="StatusBorder" Margin="24,0,24,8" Padding="12,8"
+                CornerRadius="6" Background="{StaticResource InnerSurfaceBrush}"
+                Visibility="Collapsed">
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap"
+                       Style="{StaticResource CaptionTextStyle}" />
+        </Border>
+
+        <!-- Content -->
+        <ScrollViewer Grid.Row="2" Padding="24,0,24,24">
+            <StackPanel Spacing="16">
+                <TextBlock Text="Button Mappings" Style="{StaticResource CardTitleStyle}" />
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="12">
+                        <StackPanel x:Name="AddRuleHost" Orientation="Horizontal"
+                                    Spacing="8" VerticalAlignment="Center" />
+                        <StackPanel x:Name="ConflictsHost" Spacing="4" />
+                    </StackPanel>
+                </Border>
+                <StackPanel x:Name="RulesHost" Spacing="8" />
+
+                <TextBlock Text="Response Curve" Style="{StaticResource CardTitleStyle}" />
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel x:Name="CurveHost" Spacing="12" />
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

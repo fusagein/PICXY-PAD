@@ -48,7 +48,13 @@ public sealed partial class MainWindow : Window
             "Controllers" => typeof(ControllersPage),
             "InputMonitor" => typeof(InputMonitorPage),
             "About" => typeof(AboutPage),
-            // All other modules render through the parameterized module page —
+            // Phase 4: profiles & mapping modules are fully implemented.
+            "Profiles" => typeof(ProfilesPage),
+            "MappingStudio" => typeof(MappingStudioPage),
+            "Calibration" => typeof(CalibrationPage),
+            "Macros" => typeof(MacrosPage),
+            "GameLibrary" => typeof(GameLibraryPage),
+            // Remaining modules render through the parameterized module page —
             // each shows its honest phase status until implemented.
             _ => typeof(ModulePage),
         };

@@ -18,6 +18,9 @@ public sealed record ButtonMappingRule
     /// <summary>Mouse button name ("Left", "Right", "Middle") when TargetKind is Mouse.</summary>
     public string? MouseButton { get; init; }
 
+    /// <summary>Macro id when TargetKind is Macro (fired on source rising edge).</summary>
+    public string? MacroId { get; init; }
+
     /// <summary>Hold/toggle/tap behaviour.</summary>
     public MappingBehavior Behavior { get; init; } = MappingBehavior.Hold;
 

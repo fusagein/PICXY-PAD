@@ -11,20 +11,6 @@ public sealed partial class ModulePage : Page
 {
     private static readonly Dictionary<string, (string Title, string Phase, string Status)> Modules = new()
     {
-        ["Controllers"] = ("Controllers", "Phase 2",
-            "USB/Bluetooth discovery, identification, reconnect handling and the device list land in Phase 2. The simulated provider is already available for tests."),
-        ["Profiles"] = ("Profiles", "Phase 4",
-            "Profile CRUD, import/export, validation and migration are implemented in PICXY.Pad.Profiles (backend); the UI arrives in Phase 4."),
-        ["MappingStudio"] = ("Mapping Studio", "Phase 4",
-            "Button/axis/trigger mapping, conflict detection and the response-curve editor arrive in Phase 4. Mapping math is already implemented and unit-tested in PICXY.Pad.Engine."),
-        ["GameLibrary"] = ("Game Library", "Phase 4",
-            "Process-based game detection (no injection, no memory access) is implemented in PICXY.Pad.Games; the library UI arrives in Phase 4."),
-        ["Macros"] = ("Macros", "Phase 4",
-            "Deterministic, cancellable macro editor and scheduler arrive in Phase 4 with guaranteed release-all."),
-        ["InputMonitor"] = ("Input Monitor", "Phase 2",
-            "Live input visualization arrives in Phase 2 together with device discovery."),
-        ["Calibration"] = ("Calibration", "Phase 4",
-            "Stick/trigger calibration, drift diagnostics and data-driven deadzone recommendations arrive in Phase 4."),
         ["Motion"] = ("Motion & Gyroscope", "Phase 6",
             "Gyro/accelerometer configuration arrives in Phase 6 for controllers that genuinely expose motion sensors."),
         ["Touchpad"] = ("Touchpad", "Phase 6",

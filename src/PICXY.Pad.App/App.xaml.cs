@@ -7,7 +7,13 @@ using PICXY.Pad.Devices.Providers;
 using PICXY.Pad.Diagnostics.Logging;
 using PICXY.Pad.Engine;
 using PICXY.Pad.Engine.Output;
+using PICXY.Pad.Games;
+using PICXY.Pad.Games.Detection;
 using PICXY.Pad.Infrastructure.Platform;
+using PICXY.Pad.Profiles;
+using PICXY.Pad.Profiles.Calibration;
+using PICXY.Pad.Profiles.Macros;
+using PICXY.Pad.Profiles.Storage;
 
 namespace PICXY.Pad.App;
 
@@ -46,6 +52,29 @@ public partial class App : Application
         // Live controller session (pipeline + scheduler + router).
         services.AddSingleton<InputSession>();
 
+        // Profiles (Phase 4): store, resolver, calibration, macros, game library.
+        var dataDir = AppPaths.DataDirectory;
+        services.AddSingleton<IProfileStore>(_ =>
+            new JsonProfileStore(Path.Combine(dataDir, "profiles")));
+        services.AddSingleton<IProfileResolver>(sp => new ProfileResolver(
+            sp.GetRequiredService<IProfileStore>(),
+            Path.Combine(dataDir, "profiles", "resolver.json")));
+        services.AddSingleton<ICalibrationService>(_ =>
+            new CalibrationService(Path.Combine(dataDir, "calibration")));
+
+        services.AddSingleton<JsonMacroStore>(_ =>
+            new JsonMacroStore(Path.Combine(dataDir, "macros")));
+        services.AddSingleton(sp => new MacroPlayer(
+            sp.GetRequiredService<InputSession>()));
+        services.AddSingleton<IMacroService>(sp => new MacroService(
+            sp.GetRequiredService<JsonMacroStore>(),
+            sp.GetRequiredService<MacroPlayer>()));
+
+        services.AddSingleton<IGameLibraryStore>(_ =>
+            new GameLibraryStore(Path.Combine(dataDir, "games.json")));
+        services.AddSingleton<ProcessGameDetectionService>();
+        services.AddSingleton<GameProfileSwitchingService>();
+
         return services.BuildServiceProvider();
     }
 
@@ -56,7 +85,39 @@ public partial class App : Application
         // Kick off the first device scan (events update the UI asynchronously).
         _ = Services.GetRequiredService<IDeviceManager>().RefreshAsync();
 
+        // Phase 4: restore profile selection, then follow game detection.
+        var resolver = Services.GetRequiredService<IProfileResolver>();
+        _ = RestoreStateAsync(resolver);
+
         var window = new MainWindow();
         window.Activate();
+    }
+
+    private async Task RestoreStateAsync(IProfileResolver resolver)
+    {
+        try
+        {
+            if (resolver is ProfileResolver concrete)
+                await concrete.LoadStateAsync().ConfigureAwait(false);
+
+            // Keep the live session in sync with profile switches (hot-swap).
+            var session = Services.GetRequiredService<InputSession>();
+            resolver.ActiveProfileChanged += (_, e) =>
+            {
+                if (e.Profile is not null && session.IsActive)
+                    session.UpdateProfile(e.Profile);
+            };
+
+            // Process-based auto profile switching (2 s scan — no injection).
+            var switching = Services.GetRequiredService<GameProfileSwitchingService>();
+            await switching.ReloadAsync().ConfigureAwait(false);
+            switching.StartBackgroundScan(TimeSpan.FromSeconds(2));
+
+            Logger.Info("App", "Profile resolver + game switching restored.");
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("App", "State restore failed", ex);
+        }
     }
 }

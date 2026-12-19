@@ -45,6 +45,12 @@ public interface IProfileResolver
     Task SetActiveAsync(string profileId, CancellationToken cancellationToken = default);
     Task SetDefaultAsync(string profileId, CancellationToken cancellationToken = default);
 
+    /// <summary>Activate a profile because its game started (reason = "game").</summary>
+    Task SetActiveForGameAsync(string profileId, CancellationToken cancellationToken = default);
+
+    /// <summary>Return to the default profile (e.g. the game exited).</summary>
+    Task RevertToDefaultAsync(CancellationToken cancellationToken = default);
+
     event EventHandler<ProfileChangedEventArgs>? ActiveProfileChanged;
 }
 

@@ -11,7 +11,7 @@ using PICXY.Pad.Engine.Scheduling;
 /// UI reads <see cref="Snapshot"/> at its own visual rate (never inside
 /// the input loop).
 /// </summary>
-public sealed class InputSession : IDisposable, IAsyncDisposable
+public sealed class InputSession : IDisposable, IAsyncDisposable, IMacroSink
 {
     private readonly object _gate = new();
     private readonly IOutputRouter? _router;
@@ -35,6 +35,9 @@ public sealed class InputSession : IDisposable, IAsyncDisposable
     /// <summary>Raised when the session ends (stop requested or device lost).</summary>
     public event EventHandler<string>? Ended;
 
+    /// <summary>Raised when a mapping rule with a Macro target fires.</summary>
+    public event EventHandler<string>? MacroTriggerRequested;
+
     /// <summary>
     /// Start streaming a device through the pipeline.
     /// Returns false when a session is already active.
@@ -48,6 +51,7 @@ public sealed class InputSession : IDisposable, IAsyncDisposable
             var pipeline = new InputPipeline();
             pipeline.SetRouter(_router);
             pipeline.ApplyProfile(profile ?? NeutralProfile());
+            pipeline.MacroTrigger += OnMacroTrigger;
 
             var scheduler = new InputScheduler(pipeline, source);
 
@@ -68,6 +72,15 @@ public sealed class InputSession : IDisposable, IAsyncDisposable
         Id = "runtime-neutral",
         Name = "Neutral",
     };
+
+    private void OnMacroTrigger(object? sender, string macroId) =>
+        MacroTriggerRequested?.Invoke(this, macroId);
+
+    /// <summary>IMacroSink: macro overlay mask (0 = no macro buttons held).</summary>
+    public void SetMacroOverlay(ulong mask)
+    {
+        lock (_gate) _pipeline?.SetMacroOverlay(mask);
+    }
 
     /// <summary>
     /// Swap the active profile while streaming (hot-switch).

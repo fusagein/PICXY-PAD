@@ -51,6 +51,9 @@ public static class ProfileValidator
             if (rule.TargetKind == Core.Interfaces.MappingTargetKind.Keyboard &&
                 string.IsNullOrWhiteSpace(rule.Key))
                 errors.Add($"Mapping from '{rule.Source}' targets a keyboard key but none was given.");
+            if (rule.TargetKind == Core.Interfaces.MappingTargetKind.Macro &&
+                string.IsNullOrWhiteSpace(rule.MacroId))
+                errors.Add($"Mapping from '{rule.Source}' targets a macro but no macro id was given.");
         }
 
         return errors;
