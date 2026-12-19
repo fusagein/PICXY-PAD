@@ -33,11 +33,19 @@ if (-not (Get-Command wix -ErrorAction SilentlyContinue)) {
     $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
 }
 if (-not (Get-Command wix -ErrorAction SilentlyContinue)) { throw "wix not on PATH" }
-wix --version
+$wixVer = (wix --version).Trim()
+Write-Host "wix $wixVer"
 
-Write-Host "[3/6] WiX extensions (WixUI + standard bootstrapper)"
-wix extension add -g WixToolset.UE.wixext 2>$null | Out-Null
-wix extension add -g WixToolset.BootstrapperApplications.wixext 2>$null | Out-Null
+# Pin extensions to the exact tool version (version-skew causes WIX0144).
+$uiExt  = "WixToolset.UI.wixext/$wixVer"
+$balExt = "WixToolset.BootstrapperApplications.wixext/$wixVer"
+
+Write-Host "[3/6] WiX extensions ($uiExt, $balExt)"
+wix extension add -g $uiExt
+if ($LASTEXITCODE -ne 0) { throw "extension add failed: $uiExt" }
+wix extension add -g $balExt
+if ($LASTEXITCODE -ne 0) { throw "extension add failed: $balExt" }
+wix extension list
 
 Write-Host "[4/6] generate files.wxs from publish output"
 if (Test-Path $work) { Remove-Item $work -Recurse -Force }
@@ -130,7 +138,7 @@ Copy-Item (Join-Path $root "src/PICXY.Pad.App/Assets/picxy.ico") (Join-Path $wix
 
 if (Test-Path $msi) { Remove-Item $msi -Force }
 wix build -arch x64 `
-    -ext WixToolset.UE.wixext `
+    -ext $uiExt `
     -b $publish `
     (Join-Path $wixSrc "package.wxs") `
     (Join-Path $work "files.wxs") `
@@ -140,7 +148,7 @@ if ($LASTEXITCODE -ne 0) { throw "wix build (msi) failed ($LASTEXITCODE)" }
 Write-Host "[6/6] build Burn bundle (Setup exe)"
 if (Test-Path $exe) { Remove-Item $exe -Force }
 wix build -arch x64 `
-    -ext WixToolset.BootstrapperApplications.wixext `
+    -ext $balExt `
     -b $work `
     -b $wixSrc `
     (Join-Path $wixSrc "bundle.wxs") `
