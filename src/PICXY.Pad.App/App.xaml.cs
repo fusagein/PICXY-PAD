@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using PICXY.Pad.App.Services;
 using PICXY.Pad.Core.Interfaces;
 using PICXY.Pad.Devices;
+using PICXY.Pad.Drivers.Detection;
 using PICXY.Pad.Devices.Providers;
 using PICXY.Pad.Diagnostics.Logging;
 using PICXY.Pad.Engine;
@@ -57,6 +58,24 @@ public partial class App : Application
 
         // Settings (Phase 7): JSON-backed, atomic writes, corruption-tolerant.
         services.AddSingleton<ISettingsService>(_ => new JsonSettingsService());
+
+        // Drivers & Components (Phase 7): read-only detection probes (spec §23).
+        services.AddSingleton<IComponentDetector>(_ => new ComponentDetector(
+        [
+            new ComponentProbe
+            {
+                Name = "PICXY PAD executable",
+                ExpectedPath = Environment.ProcessPath
+                    ?? Path.Combine(AppContext.BaseDirectory, "PICXY.Pad.exe"),
+                RequiresSignature = false, // dev builds are unsigned; releases sign
+            },
+            new ComponentProbe
+            {
+                Name = "Virtual-controller driver payload (HIDMaestro)",
+                ExpectedPath = Path.Combine(AppContext.BaseDirectory, "Drivers", "hidmaestro.sys"),
+                RequiresSignature = true,
+            },
+        ]));
 
         // Profiles (Phase 4): store, resolver, calibration, macros, game library.
         var dataDir = AppPaths.DataDirectory;

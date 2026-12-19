@@ -40,7 +40,15 @@
 
                 <Border Style="{StaticResource CardStyle}" Padding="16">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Detected components" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock Text="Component detection (spec §23 engine)" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock x:Name="DetectionText" Text="Scanning…"
+                                   Style="{StaticResource SubtitleTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Runtime environment" Style="{StaticResource CardTitleStyle}" />
                         <TextBlock x:Name="ComponentsText" Text="Run Refresh to scan…"
                                    Style="{StaticResource SubtitleTextStyle}" TextWrapping="Wrap" />
                     </StackPanel>

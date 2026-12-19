@@ -7,6 +7,8 @@ using System.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Windows.ApplicationModel.DataTransfer;
+using Microsoft.Extensions.DependencyInjection;
+using PICXY.Pad.Core.Interfaces;
 using PICXY.Pad.Devices.Providers;
 using PICXY.Pad.Virtual.Backends;
 
@@ -23,13 +25,30 @@ public sealed partial class DriversPage : Page
     public DriversPage()
     {
         InitializeComponent();
-        Refresh();
+        _ = RefreshAsync();
     }
 
-    private void Refresh_Click(object sender, RoutedEventArgs e) => Refresh();
+    private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
 
-    private void Refresh()
+    private async Task RefreshAsync()
     {
+        // Spec §23 detection engine: presence + hash + signature per probe.
+        try
+        {
+            var detector = App.Services.GetRequiredService<IComponentDetector>();
+            var components = await detector.DetectAsync();
+            DetectionText.Text = string.Join(
+                Environment.NewLine,
+                components.Select(c =>
+                    $"• {c.Name}: {c.State}" +
+                    (string.IsNullOrEmpty(c.Version) ? "" : $" (v{c.Version})") +
+                    $" — {c.Detail}"));
+        }
+        catch (Exception ex)
+        {
+            DetectionText.Text = $"Detection failed: {ex.Message}";
+        }
+
         var sb = new StringBuilder();
 
         sb.AppendLine($"Windows: {Environment.OSVersion.VersionString} ({RuntimeInformation.OSArchitecture})");
@@ -95,7 +114,9 @@ public sealed partial class DriversPage : Page
         var package = new DataPackage();
         package.SetText(
             "PICXY PAD — component report" + Environment.NewLine +
-            Environment.NewLine + _report + Environment.NewLine +
+            Environment.NewLine +
+            DetectionText.Text + Environment.NewLine + Environment.NewLine +
+            _report + Environment.NewLine +
             SignatureText.Text);
         Clipboard.SetContent(package);
         ShowStatus("Report copied to clipboard.");
