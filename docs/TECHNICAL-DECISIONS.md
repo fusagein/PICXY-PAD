@@ -83,9 +83,11 @@ Legend: ✅ Decided · 🔍 Under evaluation · ⏳ Pending
 
 ---
 
-## TD-008 — Installer technology ⏳
+## TD-008 — Installer technology ✅
 
-**Candidate:** WiX Toolset (verify current supported version at Phase 7). Fallback: MSIX/appx packaging if WiX constraints conflict with driver payload requirements.
+**Decision:** WiX Toolset **5.0.2** (pinned) via `dotnet tool`, built on the CI Heavy Runner by `installer/Package-Installer.ps1`: per-user MSI (WixUI_InstallDir: license → directory → ready) wrapped in a Burn bootstrapper producing `PICXY-PAD-Setup-x64.exe`. Extensions (`WixToolset.UI.wixext`, `WixToolset.BootstrapperApplications.wixext`) pinned to the same version.
+
+**Why not v7:** WiX v7 requires accepting the Open Source Maintenance Fee EULA (WIX7015) — we do not accept legal terms on the user's behalf. v5 is the current supported pre-OSMF line. Fallback considered: MSIX (rejected — spec asks for a classic setup workflow with license/shortcuts/startup options).
 
 ---
 
@@ -95,9 +97,9 @@ Legend: ✅ Decided · 🔍 Under evaluation · ⏳ Pending
 
 ---
 
-## TD-010 — Licensing (product) ⏳
+## TD-010 — Licensing (product) ✅
 
-**Decision pending.** Reference: other PICXY STUDIO repositories use GPL-3.0 / MIT / proprietary mixes. Choose after dependency audit (TD-011) so the product license is compatible with all bundled components.
+**Decision:** **MIT**, Copyright (c) 2026 PICXY STUDIO — chosen by PICXY STUDIO after the dependency audit (TD-011): every bundled component (.NET, Windows App SDK, DI, CommunityToolkit.Mvvm) is MIT, so redistribution is unencumbered. Shown in `LICENSE`, the installer license step (RTF generated from LICENSE at build time), and the Portable edition's `Licenses/` folder. `THIRD-PARTY-NOTICES.txt` carries the component texts.
 
 ---
 

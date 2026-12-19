@@ -73,9 +73,9 @@ No mandatory internet access. No first-run downloads. Ever.
 # Test
 ./scripts/Run-Tests.ps1
 
-# Package
-./scripts/Package-Portable.ps1
-./scripts/Package-Installer.ps1
+# Package (produces dist/PICXY-PAD-Portable-x64.zip + dist/PICXY-PAD-Setup-x64.exe)
+./installer/Package-Portable.ps1
+./installer/Package-Installer.ps1
 ```
 
 CI runs on the **Heavy Runner** (GitHub Actions, `windows-latest`, .NET 10 LTS) on every push to `main`.
@@ -103,7 +103,7 @@ CI runs on the **Heavy Runner** (GitHub Actions, `windows-latest`, .NET 10 LTS) 
 | 4 | Profiles & Mapping | ✅ Complete (CI green) |
 | 5 | Virtual Controller | ✅ Complete (CI green) |
 | 6 | Advanced Features | ✅ Complete (CI green: build + 179 tests passing) |
-| 7 | Drivers & Offline Deployment | ⚪ Not started |
+| 7 | Drivers & Offline Deployment | ✅ Complete (CI green: build + 179 tests + packaging job: portable zip, WiX setup exe, clean-machine self-test) |
 | 8 | QA & Release | ⚪ Not started |
 
 > 🧾 **Honesty policy:** Implemented, simulated, untested, and unsupported functionality are always clearly distinguished. No feature is claimed unless it has been implemented and tested.

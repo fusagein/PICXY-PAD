@@ -78,22 +78,24 @@ Rule: *Incremental delivery. Compile and test continuously. No giant untested du
 - [x] Haptics & lighting: **honest NOT-IMPLEMENTED page** (no verified HID output-report path; §40 forbids dead controls — no fake rumble button)
 - [x] Diagnostics Center: `DiagnosticsRunner` (settings file, profile-store validation, en↔fa resw parity, measured engine micro-benchmark over 20k ticks, virtual backend status, provider load, logs) + Diagnostics page with JSON export and clipboard copy + `ReswParityTests`
 
-## Phase 7 — Drivers & Offline Deployment ⚪
+## Phase 7 — Drivers & Offline Deployment ✅ Complete (CI green, 179 tests + packaging job)
 
-- [ ] Driver & Components Center (detect/verify/install/repair/remove/rollback)
-- [ ] Portable publishing (`PICXY-PAD-Portable-x64.zip`)
-- [ ] Full offline installer (`PICXY-PAD-Setup-x64.exe`, WiX)
-- [ ] Complete dependency audit + license bundle
-- [ ] Clean-machine offline installation tests
+- [x] Driver & Components Center — **detection-only, honestly labeled**: `ComponentDetector` probes (executable signature, driver-payload path → Missing), runtime environment scan, TD-005 statement. Install/repair/remove/rollback remain unavailable because no driver payload ships (spec §23 limitation rule — stated on the page, no dead controls)
+- [x] Appearance page (theme picker + accent ColorPicker, persisted) and Settings page (language en/fa with RTL, reversible HKCU startup entry, storage locations, no-telemetry statement) + `JsonSettingsService` (atomic, corruption-tolerant) applied at launch
+- [x] Portable publishing (`PICXY-PAD-Portable-x64.zip`) — `installer/Package-Portable.ps1`: .NET + Windows App SDK self-contained, spec §29 layout, `Portable.mode`, `Licenses/`, SHA-256
+- [x] Full offline installer (`PICXY-PAD-Setup-x64.exe`) — `installer/Package-Installer.ps1` + WiX Toolset **5.0.2** (pinned: v7 requires the OSMF EULA — not accepted on the user's behalf): per-user MSI (license → dir → ready UI, Start Menu + optional desktop shortcut, MajorUpgrade) wrapped in a Burn bundle
+- [x] License bundle: **MIT product license (TD-010, user decision)** + `THIRD-PARTY-NOTICES.txt` (all shipped deps MIT, full texts; HIDMaestro referenced-but-not-bundled)
+- [x] Clean-machine test in CI: `package` job extracts the portable zip on a fresh runner directory and runs windowless `--self-test` (bootstrap → portable paths → settings/profile/resolver loads → `selftest.log`), asserting exit 0
 
 ## Phase 8 — QA & Release ⚪
 
-- [ ] Full automated test suite executed on CI
-- [ ] Real hardware test matrix (DS4, DualSense, Xbox, Switch Pro, generic HID)
-- [ ] Performance profiling (idle/active CPU, memory, latency)
+- [ ] Full automated test suite executed on CI (179 green every run — keep green through release)
+- [ ] Real hardware test matrix (DS4, DualSense, Xbox, Switch Pro, generic HID) — **CI has no hardware**: ship with the honest "fixture-tested, hardware pending" label (spec §36)
+- [ ] Performance profiling (idle/active CPU, memory, latency) — engine µs/tick already measured in Diagnostics; add CI-visible numbers
 - [ ] Security review + memory-leak investigation
+- [ ] Single-instance + tray lifecycle + close/minimize behaviour (spec §31)
 - [ ] UI polish, accessibility pass, RTL verification
-- [ ] Documentation complete + release artifacts + SHA-256 checksums
+- [ ] Documentation complete + release artifacts + SHA-256 checksums (artifacts already produced by the CI `package` job — verify and publish)
 
 ---
 
@@ -102,5 +104,4 @@ Rule: *Incremental delivery. Compile and test continuously. No giant untested du
 | Blocker | Phase | Resolution needed |
 |---|---|---|
 | Real hardware unavailable in CI | 2, 3, 6, 8 | Simulated providers + labeled results; local hardware sessions |
-| Product license undecided (TD-010) | 7 | PICXY STUDIO decision after dependency audit |
-| Appearance/Settings UI not yet built (no theme/settings screen today) | 7 | Appearance + Settings pages + `ISettingsService` implementation |
+| Driver payload (HIDMaestro) not bundled — install/repair/remove stays detection-only | 8 | WDK build + elevation study, or accept the documented limitation |

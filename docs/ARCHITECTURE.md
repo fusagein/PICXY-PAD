@@ -147,7 +147,9 @@ The backend abstraction keeps the app **permanently decoupled** from any single 
 
 | Edition | Artifact | Notes |
 |---|---|---|
-| Portable | `PICXY-PAD-Portable-x64.zip` | Self-contained runtime + native libs + optional driver payload |
-| Installer | `PICXY-PAD-Setup-x64.exe` | WiX, offline prerequisites, repair/rollback/uninstall |
+| Portable | `PICXY-PAD-Portable-x64.zip` | .NET + Windows App SDK **self-contained**, spec §29 layout, `Portable.mode` marker (AppPaths switches data beside the exe), `Licenses/` (MIT + third-party notices) |
+| Installer | `PICXY-PAD-Setup-x64.exe` | WiX 5.0.2: per-user MSI (license → dir → ready, Start Menu + optional desktop shortcut, MajorUpgrade) in a Burn bundle; offline — no payload downloads |
 
-Both editions share the same application core — they are not separate products.
+Built by `installer/Package-Portable.ps1` / `installer/Package-Installer.ps1` in the CI `package` job (runs only after the full test suite is green), which also extracts the zip on a clean directory and asserts the windowless `--self-test` exits 0. `SHA256SUMS.txt` ships with the artifacts.
+
+Both editions share the same application core — they are not separate products. No driver payload is bundled (TD-005); the limitation is stated in the app (Drivers page) and in `THIRD-PARTY-NOTICES.txt`.
