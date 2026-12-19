@@ -19,17 +19,24 @@ public sealed class LocalizationService
     public void Initialize(string language)
     {
         CurrentLanguage = language == "fa" ? "fa" : "en";
+
+        // The WinRT resource system can be unavailable — or, in bare test
+        // hosts, block indefinitely. Apply it on a worker with a hard bound so
+        // language flags always work and GetString falls back to keys.
         try
         {
-            // Resource qualifiers select Strings/en-us or Strings/fa-ir automatically.
-            Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride =
-                CurrentLanguage == "fa" ? "fa-IR" : "en-US";
-            _loader = new ResourceLoader();
+            string qualifier = CurrentLanguage == "fa" ? "fa-IR" : "en-US";
+            var apply = Task.Run(() =>
+            {
+                // Resource qualifiers select Strings/en-us or Strings/fa-ir.
+                Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = qualifier;
+                _loader = new ResourceLoader();
+            });
+            if (!apply.Wait(TimeSpan.FromSeconds(3)))
+                _loader = null; // timed out — key fallback in GetString
         }
         catch (Exception)
         {
-            // Resource system unavailable (e.g. bare test host) — GetString
-            // already falls back to the key, language flags still work.
             _loader = null;
         }
     }
