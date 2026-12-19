@@ -37,7 +37,10 @@ if (-not (Get-Command wix -ErrorAction SilentlyContinue)) {
     $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
 }
 if (-not (Get-Command wix -ErrorAction SilentlyContinue)) { throw "wix not on PATH" }
-$wixVer = (wix --version).Trim()
+# Strip build metadata (e.g. "5.0.2+aa65968c" -> "5.0.2"): extension folders
+# are stored under the plain version while -ext lookups otherwise keep the
+# "+metadata" suffix and fail with WIX0144.
+$wixVer = ((wix --version).Trim() -split '\+')[0]
 Write-Host "wix $wixVer"
 
 # Pin extensions to the exact tool version (version-skew causes WIX0144).
