@@ -45,8 +45,8 @@
 
     <!-- Optional desktop shortcut (spec §30.5): msiexec /D DESKTOPSHORTCUT=0 skips it. -->
     <StandardDirectory Id="DesktopFolder">
-      <Component Id="DesktopShortcut" Guid="C9A4E7D2-1B58-4F36-A0D7-6C3B9E14F285">
-        <Condition>DESKTOPSHORTCUT = 1</Condition>
+      <Component Id="DesktopShortcut" Guid="C9A4E7D2-1B58-4F36-A0D7-6C3B9E14F285"
+                 Condition="DESKTOPSHORTCUT = 1">
         <Shortcut Id="PicxyDesktop"
                   Name="PICXY PAD"
                   Description="PICXY PAD — your controller, your rules."
