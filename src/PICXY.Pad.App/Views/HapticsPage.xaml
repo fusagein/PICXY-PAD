@@ -1,0 +1,61 @@
+<Page
+    x:Class="PICXY.Pad.App.Views.HapticsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource PageBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Padding="24,20,24,12">
+            <TextBlock Text="Haptics &amp; Lighting" Style="{StaticResource TitleTextStyle}" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" Padding="24,0,24,24">
+            <StackPanel Spacing="16">
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Rumble (trigger and body vibration)"
+                                   Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock
+                            Text="Status: NOT IMPLEMENTED — unavailable in this build."
+                            Style="{StaticResource SubtitleTextStyle}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Text="Controller rumble requires sending HID output reports to the physical device (DualShock 4 / DualSense). This build has no verified output-report path to real hardware, and spec §40 forbids fake or inert controls — so no test-rumble button is offered. When a hardware-verified output path lands, this page will expose amplitude/duration test controls and per-game rumble preferences."
+                            Style="{StaticResource CaptionTextStyle}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Light bar &amp; player LED"
+                                   Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock
+                            Text="Status: NOT IMPLEMENTED — unavailable in this build."
+                            Style="{StaticResource SubtitleTextStyle}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Text="The light bar is driven by the same HID output-report channel as rumble, which is not hardware-verified here. No colour picker is shown, because a picker that cannot reach the device would be a dead control (spec §40)."
+                            Style="{StaticResource CaptionTextStyle}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Adaptive triggers"
+                                   Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock
+                            Text="Status: NOT IMPLEMENTED — unavailable in this build (DualSense-only feature; same output-report dependency)."
+                            Style="{StaticResource SubtitleTextStyle}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

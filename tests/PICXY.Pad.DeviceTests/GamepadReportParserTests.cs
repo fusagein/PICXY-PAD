@@ -248,7 +248,7 @@ public class GamepadReportParserTests
     public void DualSenseUsb_GyroAndTouch_Parse()
     {
         var r = new byte[64];
-        r[16] = 0x10; r[17] = 0x00; // gyro X = 4096
+        r[16] = 0x00; r[17] = 0x10; // gyro X = 4096 (i16 LE: 0x1000)
         r[33] = 0x00;               // touching
         r[34] = 0x00; r[35] = 0x00; r[36] = 0x00; // x=0, y=0
         var s = NewState();

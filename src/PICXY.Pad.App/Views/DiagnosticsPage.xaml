@@ -1,0 +1,53 @@
+<Page
+    x:Class="PICXY.Pad.App.Views.DiagnosticsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource PageBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Padding="24,20,24,12">
+            <TextBlock Text="Diagnostics" Style="{StaticResource TitleTextStyle}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                        VerticalAlignment="Center" Spacing="8">
+                <Button x:Name="ExportButton" Content="Export JSON"
+                        IsEnabled="False" Click="Export_Click" />
+                <Button x:Name="CopyButton" Content="Copy results"
+                        IsEnabled="False" Click="Copy_Click" />
+                <Button x:Name="RunButton" Content="Run diagnostics"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Click="Run_Click" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" x:Name="StatusBorder" Margin="24,0,24,8" Padding="12,8"
+                CornerRadius="6" Background="{StaticResource InnerSurfaceBrush}"
+                Visibility="Collapsed">
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap"
+                       Style="{StaticResource CaptionTextStyle}" />
+        </Border>
+
+        <ScrollViewer Grid.Row="2" Padding="24,0,24,24">
+            <StackPanel Spacing="12">
+                <Border x:Name="IntroCard" Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="App health check" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock
+                            Text="Runs the app's own checks: settings/profile store loads, en↔fa resource parity, a real engine micro-benchmark (measured, not estimated), virtual backend status, gamepad provider load, and log files. Every line reports what was actually observed — skipped checks say why."
+                            Style="{StaticResource CaptionTextStyle}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <ProgressRing x:Name="RunProgress" IsActive="False" Width="36" Height="36"
+                              HorizontalAlignment="Center" Visibility="Collapsed" />
+
+                <StackPanel x:Name="ResultsPanel" Spacing="0" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

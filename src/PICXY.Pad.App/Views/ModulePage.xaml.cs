@@ -11,20 +11,12 @@ public sealed partial class ModulePage : Page
 {
     private static readonly Dictionary<string, (string Title, string Phase, string Status)> Modules = new()
     {
-        ["Motion"] = ("Motion & Gyroscope", "Phase 6",
-            "Gyro/accelerometer configuration arrives in Phase 6 for controllers that genuinely expose motion sensors."),
-        ["Touchpad"] = ("Touchpad", "Phase 6",
-            "Touchpad-to-mouse/stick and gestures arrive in Phase 6 for compatible devices only."),
-        ["Haptics"] = ("Haptics & Lighting", "Phase 6",
-            "Vibration, lighting and adaptive triggers arrive in Phase 6 — only for verified, hardware-tested protocols."),
         ["Drivers"] = ("Drivers & Components", "Phase 7",
             "Read-only component detection and signature verification are implemented; install/repair/remove with consent and rollback arrive in Phase 7."),
-        ["Diagnostics"] = ("Diagnostics", "Phase 6",
-            "Structured bounded logging is implemented (PICXY.Pad.Diagnostics). The full diagnostics center UI arrives in Phase 6."),
-        ["Appearance"] = ("Appearance", "Phase 1",
-            "Theme engine (Dark/AMOLED/Light) and design tokens are live. Accent picker and custom themes complete in Phase 1 UI polish."),
-        ["Settings"] = ("Settings", "Phase 1",
-            "Settings schema and persistence are implemented in Core/Infrastructure; the settings UI completes in Phase 1."),
+        ["Appearance"] = ("Appearance", "Phase 7",
+            "Theme engine (Dark/AMOLED/Light) and design tokens are live. The appearance UI completes in Phase 7."),
+        ["Settings"] = ("Settings", "Phase 7",
+            "Settings schema exists in Core; the settings UI and persistence service complete in Phase 7."),
     };
 
     public ModulePage()

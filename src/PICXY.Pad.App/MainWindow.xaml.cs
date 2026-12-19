@@ -57,6 +57,11 @@ public sealed partial class MainWindow : Window
             // Phase 5: virtual controller + output routing.
             "VirtualController" => typeof(VirtualControllerPage),
             "OutputRouting" => typeof(OutputRoutingPage),
+            // Phase 6: motion, touchpad, haptics (honest status), diagnostics.
+            "Motion" => typeof(MotionPage),
+            "Touchpad" => typeof(TouchpadPage),
+            "Haptics" => typeof(HapticsPage),
+            "Diagnostics" => typeof(DiagnosticsPage),
             // Remaining modules render through the parameterized module page —
             // each shows its honest phase status until implemented.
             _ => typeof(ModulePage),

@@ -1,0 +1,101 @@
+<Page
+    x:Class="PICXY.Pad.App.Views.MotionPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource PageBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Padding="24,20,24,12">
+            <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                <TextBlock Text="Motion &amp; Gyroscope" Style="{StaticResource TitleTextStyle}" />
+                <TextBlock x:Name="DeviceText" Text=""
+                           Style="{StaticResource SubtitleTextStyle}"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+            <Button x:Name="ApplyButton" Content="Apply &amp; Save"
+                    HorizontalAlignment="Right" VerticalAlignment="Center"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Click="Apply_Click" />
+        </Grid>
+
+        <Border Grid.Row="1" x:Name="StatusBorder" Margin="24,0,24,8" Padding="12,8"
+                CornerRadius="6" Background="{StaticResource InnerSurfaceBrush}"
+                Visibility="Collapsed">
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap"
+                       Style="{StaticResource CaptionTextStyle}" />
+        </Border>
+
+        <ScrollViewer Grid.Row="2" Padding="24,0,24,24">
+            <StackPanel Spacing="16">
+                <Border x:Name="EmptyState" Style="{StaticResource CardStyle}" Padding="16">
+                    <TextBlock
+                        Text="Start a controller session (Controllers page) to see live gyro and accelerometer readings. Sensor data comes straight from the device report — nothing is simulated."
+                        Style="{StaticResource SubtitleTextStyle}"
+                        TextWrapping="Wrap" />
+                </Border>
+
+                <Border x:Name="LiveCard" Style="{StaticResource CardStyle}" Padding="16"
+                        Visibility="Collapsed">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Live sensor readings (raw counts)"
+                                   Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock x:Name="GyroText" Text="—"
+                                   Style="{StaticResource SubtitleTextStyle}" />
+                        <TextBlock x:Name="AccelText" Text=""
+                                   Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock x:Name="TouchText" Text=""
+                                   Style="{StaticResource CaptionTextStyle}" />
+                        <TextBlock
+                            Text="Raw counts: DS4 ≈16.384 counts per °/s, DualSense = 1024 counts per °/s, accel = 8192 counts/g. Axis mapping is fixture-tested; hardware confirmation is still pending (honesty rule §36)."
+                            Style="{StaticResource CaptionTextStyle}"
+                            TextWrapping="Wrap" Opacity="0.75" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Gyroscope behaviour" Style="{StaticResource CardTitleStyle}" />
+
+                        <Grid ColumnSpacing="16" RowSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Mode" Style="{StaticResource CaptionTextStyle}" />
+                                <ComboBox x:Name="ModeCombo" HorizontalAlignment="Stretch">
+                                    <ComboBoxItem Content="Off" Tag="Off" />
+                                    <ComboBoxItem Content="Gyro → right stick" Tag="ToRightStick" />
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Sensitivity (0.1 – 4)" Style="{StaticResource CaptionTextStyle}" />
+                                <NumberBox x:Name="SensitivityBox" Minimum="0.1" Maximum="4"
+                                           SmallChange="0.1" SpinButtonPlacementMode="Inline"
+                                           HorizontalAlignment="Stretch" />
+                            </StackPanel>
+
+                            <ToggleSwitch x:Name="InvertYToggle" Grid.Column="0"
+                                          Content="Invert Y axis" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center"
+                                       TextWrapping="Wrap" Opacity="0.75"
+                                       Style="{StaticResource CaptionTextStyle}"
+                                       Text="Yaw (Z) drives stick X · pitch (X) drives stick Y · added on top of the physical right stick." />
+                        </Grid>
+
+                        <TextBlock x:Name="MotionHint"
+                                   Text="Settings are stored in the active profile and hot-swap into the live session."
+                                   Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

@@ -8,6 +8,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PICXY.Pad.Core\PICXY.Pad.Core.csproj" />
+    <ProjectReference Include="..\PICXY.Pad.Infrastructure\PICXY.Pad.Infrastructure.csproj" />
+    <ProjectReference Include="..\PICXY.Pad.Profiles\PICXY.Pad.Profiles.csproj" />
+    <ProjectReference Include="..\PICXY.Pad.Devices\PICXY.Pad.Devices.csproj" />
+    <ProjectReference Include="..\PICXY.Pad.Engine\PICXY.Pad.Engine.csproj" />
+    <ProjectReference Include="..\PICXY.Pad.Virtual\PICXY.Pad.Virtual.csproj" />
   </ItemGroup>
 
 </Project>
